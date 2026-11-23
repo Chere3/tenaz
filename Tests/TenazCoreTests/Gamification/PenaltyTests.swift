@@ -48,6 +48,14 @@ struct PenaltyTests {
         #expect(try f.engine.handle(.gateTimedOut(abandoned: true)).vitalityDelta == -10)
     }
 
+    @Test func uncorroboratedMeetingClaimIsFreeWithoutResponseCost() throws {
+        let f = try GamificationFixture()
+        let r = try f.engine.handle(.meetingClaimUncorroborated)
+        #expect(r.vitalityDelta == 0)
+        #expect(r.penalty == nil)
+        #expect(try f.state.today.meetingClaims == 1)
+    }
+
     @Test func uncorroboratedMeetingClaimCostsFromTheFirst() throws {
         let f = try GamificationFixture()
         try f.arm(.responseCost)
