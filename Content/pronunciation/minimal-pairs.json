@@ -1,0 +1,1378 @@
+[
+ {
+  "id": "ih-ee",
+  "title": "ship / sheep",
+  "sounds": "/ɪ/ – /iː/",
+  "tip": "Spanish has one i. Short /ɪ/ is relaxed and quick (ship); long /iː/ is tense, with a smile (sheep).",
+  "pairs": [
+   {
+    "a": "ship",
+    "b": "sheep",
+    "sayable": true
+   },
+   {
+    "a": "sit",
+    "b": "seat",
+    "sayable": true
+   },
+   {
+    "a": "bit",
+    "b": "beat",
+    "sayable": true
+   },
+   {
+    "a": "fit",
+    "b": "feet",
+    "sayable": true
+   },
+   {
+    "a": "hit",
+    "b": "heat",
+    "sayable": true
+   },
+   {
+    "a": "live",
+    "b": "leave",
+    "sayable": true
+   },
+   {
+    "a": "fill",
+    "b": "feel",
+    "sayable": true
+   },
+   {
+    "a": "still",
+    "b": "steal",
+    "sayable": true
+   },
+   {
+    "a": "will",
+    "b": "wheel",
+    "sayable": true
+   },
+   {
+    "a": "pick",
+    "b": "peak",
+    "sayable": true
+   },
+   {
+    "a": "slip",
+    "b": "sleep",
+    "sayable": true
+   },
+   {
+    "a": "chip",
+    "b": "cheap",
+    "sayable": true
+   },
+   {
+    "a": "lip",
+    "b": "leap",
+    "sayable": true
+   },
+   {
+    "a": "rich",
+    "b": "reach",
+    "sayable": true
+   },
+   {
+    "a": "sick",
+    "b": "seek",
+    "sayable": true
+   },
+   {
+    "a": "hill",
+    "b": "heal",
+    "sayable": true
+   },
+   {
+    "a": "mill",
+    "b": "meal",
+    "sayable": true
+   },
+   {
+    "a": "grin",
+    "b": "green",
+    "sayable": true
+   },
+   {
+    "a": "list",
+    "b": "least",
+    "sayable": true
+   },
+   {
+    "a": "bin",
+    "b": "bean",
+    "sayable": true
+   },
+   {
+    "a": "sin",
+    "b": "seen",
+    "sayable": true
+   },
+   {
+    "a": "dip",
+    "b": "deep",
+    "sayable": true
+   },
+   {
+    "a": "did",
+    "b": "deed",
+    "sayable": true
+   },
+   {
+    "a": "tin",
+    "b": "teen",
+    "sayable": true
+   },
+   {
+    "a": "pitch",
+    "b": "peach",
+    "sayable": true
+   }
+  ]
+ },
+ {
+  "id": "uh-oo",
+  "title": "full / fool",
+  "sounds": "/ʊ/ – /uː/",
+  "tip": "Short /ʊ/ (full, look) is loose lips, quick; long /uː/ (fool, Luke) is rounded and long.",
+  "pairs": [
+   {
+    "a": "full",
+    "b": "fool",
+    "sayable": true
+   },
+   {
+    "a": "pull",
+    "b": "pool",
+    "sayable": true
+   },
+   {
+    "a": "look",
+    "b": "Luke",
+    "sayable": false
+   },
+   {
+    "a": "could",
+    "b": "cooed",
+    "sayable": false
+   },
+   {
+    "a": "should",
+    "b": "shooed",
+    "sayable": false
+   },
+   {
+    "a": "stood",
+    "b": "stewed",
+    "sayable": false
+   },
+   {
+    "a": "hood",
+    "b": "who'd",
+    "sayable": false
+   },
+   {
+    "a": "soot",
+    "b": "suit",
+    "sayable": false
+   },
+   {
+    "a": "wood",
+    "b": "wooed",
+    "sayable": false
+   },
+   {
+    "a": "fullish",
+    "b": "foolish",
+    "sayable": false
+   },
+   {
+    "a": "pulled",
+    "b": "pooled",
+    "sayable": false
+   },
+   {
+    "a": "cookie",
+    "b": "kooky",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "b-v",
+  "title": "berry / very",
+  "sounds": "/b/ – /v/",
+  "tip": "In Spanish b and v sound the same. English /v/ is top teeth on the lower lip, with buzz; /b/ closes both lips.",
+  "pairs": [
+   {
+    "a": "berry",
+    "b": "very",
+    "sayable": true
+   },
+   {
+    "a": "ban",
+    "b": "van",
+    "sayable": true
+   },
+   {
+    "a": "best",
+    "b": "vest",
+    "sayable": true
+   },
+   {
+    "a": "boat",
+    "b": "vote",
+    "sayable": true
+   },
+   {
+    "a": "bet",
+    "b": "vet",
+    "sayable": true
+   },
+   {
+    "a": "bolt",
+    "b": "volt",
+    "sayable": true
+   },
+   {
+    "a": "bow",
+    "b": "vow",
+    "sayable": true
+   },
+   {
+    "a": "base",
+    "b": "vase",
+    "sayable": true
+   },
+   {
+    "a": "bat",
+    "b": "vat",
+    "sayable": true
+   },
+   {
+    "a": "bent",
+    "b": "vent",
+    "sayable": true
+   },
+   {
+    "a": "bowels",
+    "b": "vowels",
+    "sayable": true
+   },
+   {
+    "a": "bale",
+    "b": "veil",
+    "sayable": true
+   },
+   {
+    "a": "bans",
+    "b": "vans",
+    "sayable": true
+   },
+   {
+    "a": "curb",
+    "b": "curve",
+    "sayable": true
+   },
+   {
+    "a": "marble",
+    "b": "marvel",
+    "sayable": true
+   },
+   {
+    "a": "rebel",
+    "b": "revel",
+    "sayable": true
+   },
+   {
+    "a": "robe",
+    "b": "rove",
+    "sayable": true
+   },
+   {
+    "a": "bile",
+    "b": "vile",
+    "sayable": true
+   },
+   {
+    "a": "bend",
+    "b": "vend",
+    "sayable": false
+   },
+   {
+    "a": "jibe",
+    "b": "jive",
+    "sayable": false
+   },
+   {
+    "a": "dribble",
+    "b": "drivel",
+    "sayable": false
+   },
+   {
+    "a": "bane",
+    "b": "vain",
+    "sayable": false
+   },
+   {
+    "a": "gibber",
+    "b": "giver",
+    "sayable": false
+   },
+   {
+    "a": "bowl",
+    "b": "vole",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "s-z",
+  "title": "price / prize",
+  "sounds": "/s/ – /z/",
+  "tip": "Spanish s is always voiceless. English /z/ buzzes (prize, eyes); final -s is often /z/.",
+  "pairs": [
+   {
+    "a": "price",
+    "b": "prize",
+    "sayable": true
+   },
+   {
+    "a": "ice",
+    "b": "eyes",
+    "sayable": true
+   },
+   {
+    "a": "place",
+    "b": "plays",
+    "sayable": true
+   },
+   {
+    "a": "rice",
+    "b": "rise",
+    "sayable": true
+   },
+   {
+    "a": "loose",
+    "b": "lose",
+    "sayable": true
+   },
+   {
+    "a": "race",
+    "b": "raise",
+    "sayable": true
+   },
+   {
+    "a": "face",
+    "b": "phase",
+    "sayable": true
+   },
+   {
+    "a": "niece",
+    "b": "knees",
+    "sayable": true
+   },
+   {
+    "a": "peace",
+    "b": "peas",
+    "sayable": true
+   },
+   {
+    "a": "bus",
+    "b": "buzz",
+    "sayable": true
+   },
+   {
+    "a": "sip",
+    "b": "zip",
+    "sayable": true
+   },
+   {
+    "a": "sue",
+    "b": "zoo",
+    "sayable": true
+   },
+   {
+    "a": "seal",
+    "b": "zeal",
+    "sayable": true
+   },
+   {
+    "a": "sink",
+    "b": "zinc",
+    "sayable": true
+   },
+   {
+    "a": "fussy",
+    "b": "fuzzy",
+    "sayable": true
+   },
+   {
+    "a": "racer",
+    "b": "razor",
+    "sayable": true
+   },
+   {
+    "a": "advice",
+    "b": "advise",
+    "sayable": true
+   },
+   {
+    "a": "cease",
+    "b": "seize",
+    "sayable": true
+   },
+   {
+    "a": "dose",
+    "b": "doze",
+    "sayable": true
+   },
+   {
+    "a": "lacy",
+    "b": "lazy",
+    "sayable": true
+   },
+   {
+    "a": "grace",
+    "b": "graze",
+    "sayable": true
+   },
+   {
+    "a": "hiss",
+    "b": "his",
+    "sayable": true
+   },
+   {
+    "a": "muscle",
+    "b": "muzzle",
+    "sayable": true
+   },
+   {
+    "a": "sown",
+    "b": "zone",
+    "sayable": false
+   },
+   {
+    "a": "bussed",
+    "b": "buzzed",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "th-s-t",
+  "title": "think / sink",
+  "sounds": "/θ/ – /s/ /t/",
+  "tip": "/θ/ is the tongue tip between the teeth, blowing air (like Spain's z). Not s, not t.",
+  "pairs": [
+   {
+    "a": "think",
+    "b": "sink",
+    "sayable": true
+   },
+   {
+    "a": "thin",
+    "b": "tin",
+    "sayable": true
+   },
+   {
+    "a": "three",
+    "b": "tree",
+    "sayable": true
+   },
+   {
+    "a": "thought",
+    "b": "taught",
+    "sayable": true
+   },
+   {
+    "a": "thank",
+    "b": "tank",
+    "sayable": true
+   },
+   {
+    "a": "theme",
+    "b": "team",
+    "sayable": true
+   },
+   {
+    "a": "path",
+    "b": "pass",
+    "sayable": true
+   },
+   {
+    "a": "faith",
+    "b": "face",
+    "sayable": true
+   },
+   {
+    "a": "mouth",
+    "b": "mouse",
+    "sayable": true
+   },
+   {
+    "a": "worth",
+    "b": "worse",
+    "sayable": true
+   },
+   {
+    "a": "math",
+    "b": "mass",
+    "sayable": true
+   },
+   {
+    "a": "thing",
+    "b": "sing",
+    "sayable": true
+   },
+   {
+    "a": "thumb",
+    "b": "sum",
+    "sayable": true
+   },
+   {
+    "a": "thaw",
+    "b": "saw",
+    "sayable": true
+   },
+   {
+    "a": "tenth",
+    "b": "tense",
+    "sayable": true
+   },
+   {
+    "a": "forth",
+    "b": "force",
+    "sayable": true
+   },
+   {
+    "a": "truth",
+    "b": "truce",
+    "sayable": true
+   },
+   {
+    "a": "both",
+    "b": "boat",
+    "sayable": true
+   },
+   {
+    "a": "thigh",
+    "b": "tie",
+    "sayable": true
+   },
+   {
+    "a": "theme",
+    "b": "seem",
+    "sayable": true
+   },
+   {
+    "a": "thick",
+    "b": "tick",
+    "sayable": true
+   },
+   {
+    "a": "thin",
+    "b": "sin",
+    "sayable": true
+   },
+   {
+    "a": "thorn",
+    "b": "torn",
+    "sayable": true
+   },
+   {
+    "a": "myth",
+    "b": "miss",
+    "sayable": false
+   },
+   {
+    "a": "youth",
+    "b": "use",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "dh-d",
+  "title": "they / day",
+  "sounds": "/ð/ – /d/",
+  "tip": "/ð/ is the soft Spanish d of 'nada', with buzz: tongue touches the teeth. /d/ is a hard stop.",
+  "pairs": [
+   {
+    "a": "they",
+    "b": "day",
+    "sayable": true
+   },
+   {
+    "a": "then",
+    "b": "den",
+    "sayable": true
+   },
+   {
+    "a": "though",
+    "b": "dough",
+    "sayable": true
+   },
+   {
+    "a": "there",
+    "b": "dare",
+    "sayable": true
+   },
+   {
+    "a": "those",
+    "b": "doze",
+    "sayable": true
+   },
+   {
+    "a": "breathe",
+    "b": "breed",
+    "sayable": true
+   },
+   {
+    "a": "worthy",
+    "b": "wordy",
+    "sayable": true
+   },
+   {
+    "a": "than",
+    "b": "Dan",
+    "sayable": true
+   },
+   {
+    "a": "lather",
+    "b": "ladder",
+    "sayable": true
+   },
+   {
+    "a": "other",
+    "b": "udder",
+    "sayable": true
+   },
+   {
+    "a": "loathe",
+    "b": "load",
+    "sayable": true
+   },
+   {
+    "a": "seethe",
+    "b": "seed",
+    "sayable": true
+   },
+   {
+    "a": "bathe",
+    "b": "bayed",
+    "sayable": true
+   },
+   {
+    "a": "writhe",
+    "b": "ride",
+    "sayable": true
+   },
+   {
+    "a": "soothe",
+    "b": "sued",
+    "sayable": true
+   },
+   {
+    "a": "thy",
+    "b": "die",
+    "sayable": false
+   },
+   {
+    "a": "thine",
+    "b": "dine",
+    "sayable": false
+   },
+   {
+    "a": "thence",
+    "b": "dense",
+    "sayable": false
+   },
+   {
+    "a": "father",
+    "b": "fodder",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "sh-ch",
+  "title": "share / chair",
+  "sounds": "/ʃ/ – /tʃ/",
+  "tip": "/ʃ/ (share) is a long hiss with no stop; /tʃ/ (chair) starts with a t-stop, like Spanish ch.",
+  "pairs": [
+   {
+    "a": "ship",
+    "b": "chip",
+    "sayable": true
+   },
+   {
+    "a": "sheep",
+    "b": "cheap",
+    "sayable": true
+   },
+   {
+    "a": "shoe",
+    "b": "chew",
+    "sayable": true
+   },
+   {
+    "a": "share",
+    "b": "chair",
+    "sayable": true
+   },
+   {
+    "a": "wash",
+    "b": "watch",
+    "sayable": true
+   },
+   {
+    "a": "cash",
+    "b": "catch",
+    "sayable": true
+   },
+   {
+    "a": "shop",
+    "b": "chop",
+    "sayable": true
+   },
+   {
+    "a": "sheet",
+    "b": "cheat",
+    "sayable": true
+   },
+   {
+    "a": "shin",
+    "b": "chin",
+    "sayable": true
+   },
+   {
+    "a": "wish",
+    "b": "witch",
+    "sayable": true
+   },
+   {
+    "a": "mash",
+    "b": "match",
+    "sayable": true
+   },
+   {
+    "a": "dish",
+    "b": "ditch",
+    "sayable": true
+   },
+   {
+    "a": "marsh",
+    "b": "march",
+    "sayable": true
+   },
+   {
+    "a": "shore",
+    "b": "chore",
+    "sayable": true
+   },
+   {
+    "a": "shoes",
+    "b": "choose",
+    "sayable": true
+   },
+   {
+    "a": "sherry",
+    "b": "cherry",
+    "sayable": true
+   },
+   {
+    "a": "crush",
+    "b": "crutch",
+    "sayable": true
+   },
+   {
+    "a": "shatter",
+    "b": "chatter",
+    "sayable": true
+   },
+   {
+    "a": "mush",
+    "b": "much",
+    "sayable": true
+   },
+   {
+    "a": "lash",
+    "b": "latch",
+    "sayable": true
+   },
+   {
+    "a": "hash",
+    "b": "hatch",
+    "sayable": true
+   },
+   {
+    "a": "she's",
+    "b": "cheese",
+    "sayable": false
+   },
+   {
+    "a": "shows",
+    "b": "chose",
+    "sayable": false
+   },
+   {
+    "a": "shard",
+    "b": "chard",
+    "sayable": false
+   },
+   {
+    "a": "sheaf",
+    "b": "chief",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "ed",
+  "title": "walk / walked",
+  "sounds": "-ed: /t/ /d/ /ɪd/",
+  "tip": "Say the ending. -ed is /t/ after voiceless sounds (walked), /d/ after voiced (played), and an extra syllable /ɪd/ only after t or d (wanted).",
+  "pairs": [
+   {
+    "a": "walk",
+    "b": "walked",
+    "sayable": true
+   },
+   {
+    "a": "play",
+    "b": "played",
+    "sayable": true
+   },
+   {
+    "a": "want",
+    "b": "wanted",
+    "sayable": true
+   },
+   {
+    "a": "ask",
+    "b": "asked",
+    "sayable": true
+   },
+   {
+    "a": "call",
+    "b": "called",
+    "sayable": true
+   },
+   {
+    "a": "need",
+    "b": "needed",
+    "sayable": true
+   },
+   {
+    "a": "help",
+    "b": "helped",
+    "sayable": true
+   },
+   {
+    "a": "plan",
+    "b": "planned",
+    "sayable": true
+   },
+   {
+    "a": "start",
+    "b": "started",
+    "sayable": true
+   },
+   {
+    "a": "work",
+    "b": "worked",
+    "sayable": true
+   },
+   {
+    "a": "change",
+    "b": "changed",
+    "sayable": true
+   },
+   {
+    "a": "decide",
+    "b": "decided",
+    "sayable": true
+   },
+   {
+    "a": "finish",
+    "b": "finished",
+    "sayable": true
+   },
+   {
+    "a": "move",
+    "b": "moved",
+    "sayable": true
+   },
+   {
+    "a": "report",
+    "b": "reported",
+    "sayable": true
+   },
+   {
+    "a": "stop",
+    "b": "stopped",
+    "sayable": true
+   },
+   {
+    "a": "open",
+    "b": "opened",
+    "sayable": true
+   },
+   {
+    "a": "add",
+    "b": "added",
+    "sayable": true
+   },
+   {
+    "a": "watch",
+    "b": "watched",
+    "sayable": true
+   },
+   {
+    "a": "answer",
+    "b": "answered",
+    "sayable": true
+   },
+   {
+    "a": "visit",
+    "b": "visited",
+    "sayable": true
+   },
+   {
+    "a": "miss",
+    "b": "missed",
+    "sayable": true
+   },
+   {
+    "a": "agree",
+    "b": "agreed",
+    "sayable": true
+   },
+   {
+    "a": "wait",
+    "b": "waited",
+    "sayable": true
+   },
+   {
+    "a": "laugh",
+    "b": "laughed",
+    "sayable": true
+   }
+  ]
+ },
+ {
+  "id": "final-clusters",
+  "title": "cold / coal",
+  "sounds": "final consonants",
+  "tip": "Spanish words rarely end in two consonants, so the last one gets dropped. Finish the word: cold, not coal; test, not Tess.",
+  "pairs": [
+   {
+    "a": "cold",
+    "b": "coal",
+    "sayable": true
+   },
+   {
+    "a": "field",
+    "b": "feel",
+    "sayable": true
+   },
+   {
+    "a": "build",
+    "b": "bill",
+    "sayable": true
+   },
+   {
+    "a": "wild",
+    "b": "while",
+    "sayable": true
+   },
+   {
+    "a": "mild",
+    "b": "mile",
+    "sayable": true
+   },
+   {
+    "a": "hold",
+    "b": "hole",
+    "sayable": true
+   },
+   {
+    "a": "told",
+    "b": "toll",
+    "sayable": true
+   },
+   {
+    "a": "sold",
+    "b": "soul",
+    "sayable": true
+   },
+   {
+    "a": "gold",
+    "b": "goal",
+    "sayable": true
+   },
+   {
+    "a": "mind",
+    "b": "mine",
+    "sayable": true
+   },
+   {
+    "a": "find",
+    "b": "fine",
+    "sayable": true
+   },
+   {
+    "a": "kind",
+    "b": "kine",
+    "sayable": false
+   },
+   {
+    "a": "tent",
+    "b": "ten",
+    "sayable": true
+   },
+   {
+    "a": "past",
+    "b": "pass",
+    "sayable": true
+   },
+   {
+    "a": "last",
+    "b": "lass",
+    "sayable": true
+   },
+   {
+    "a": "mist",
+    "b": "miss",
+    "sayable": true
+   },
+   {
+    "a": "test",
+    "b": "Tess",
+    "sayable": false
+   },
+   {
+    "a": "bend",
+    "b": "Ben",
+    "sayable": false
+   },
+   {
+    "a": "tasks",
+    "b": "task",
+    "sayable": true
+   },
+   {
+    "a": "texts",
+    "b": "text",
+    "sayable": true
+   },
+   {
+    "a": "months",
+    "b": "month",
+    "sayable": true
+   },
+   {
+    "a": "risks",
+    "b": "risk",
+    "sayable": true
+   },
+   {
+    "a": "desks",
+    "b": "desk",
+    "sayable": true
+   },
+   {
+    "a": "world",
+    "b": "whirl",
+    "sayable": false
+   },
+   {
+    "a": "belt",
+    "b": "bell",
+    "sayable": true
+   }
+  ]
+ },
+ {
+  "id": "ae-uh",
+  "title": "cat / cut",
+  "sounds": "/æ/ – /ʌ/",
+  "tip": "Spanish a sits between them. /æ/ (cat) opens the mouth wide and long; /ʌ/ (cut) is short and central, the stressed cousin of schwa.",
+  "pairs": [
+   {
+    "a": "cat",
+    "b": "cut",
+    "sayable": true
+   },
+   {
+    "a": "hat",
+    "b": "hut",
+    "sayable": true
+   },
+   {
+    "a": "bag",
+    "b": "bug",
+    "sayable": true
+   },
+   {
+    "a": "cap",
+    "b": "cup",
+    "sayable": true
+   },
+   {
+    "a": "ran",
+    "b": "run",
+    "sayable": true
+   },
+   {
+    "a": "match",
+    "b": "much",
+    "sayable": true
+   },
+   {
+    "a": "fan",
+    "b": "fun",
+    "sayable": true
+   },
+   {
+    "a": "bat",
+    "b": "but",
+    "sayable": true
+   },
+   {
+    "a": "ankle",
+    "b": "uncle",
+    "sayable": true
+   },
+   {
+    "a": "lack",
+    "b": "luck",
+    "sayable": true
+   },
+   {
+    "a": "mad",
+    "b": "mud",
+    "sayable": true
+   },
+   {
+    "a": "sang",
+    "b": "sung",
+    "sayable": true
+   },
+   {
+    "a": "track",
+    "b": "truck",
+    "sayable": true
+   },
+   {
+    "a": "drank",
+    "b": "drunk",
+    "sayable": true
+   },
+   {
+    "a": "rag",
+    "b": "rug",
+    "sayable": true
+   },
+   {
+    "a": "stamp",
+    "b": "stump",
+    "sayable": true
+   },
+   {
+    "a": "crash",
+    "b": "crush",
+    "sayable": true
+   },
+   {
+    "a": "hang",
+    "b": "hung",
+    "sayable": true
+   },
+   {
+    "a": "swam",
+    "b": "swum",
+    "sayable": true
+   },
+   {
+    "a": "tab",
+    "b": "tub",
+    "sayable": true
+   },
+   {
+    "a": "dad",
+    "b": "dud",
+    "sayable": true
+   },
+   {
+    "a": "staff",
+    "b": "stuff",
+    "sayable": true
+   },
+   {
+    "a": "back",
+    "b": "buck",
+    "sayable": true
+   },
+   {
+    "a": "cram",
+    "b": "crumb",
+    "sayable": false
+   },
+   {
+    "a": "lamp",
+    "b": "lump",
+    "sayable": true
+   }
+  ]
+ },
+ {
+  "id": "dj-y",
+  "title": "jet / yet",
+  "sounds": "/dʒ/ – /j/",
+  "tip": "Many Spanish speakers say 'jes' for yes. /j/ (yet, yes) is a glide with no contact; /dʒ/ (jet, jam) starts with a d-stop.",
+  "pairs": [
+   {
+    "a": "jet",
+    "b": "yet",
+    "sayable": true
+   },
+   {
+    "a": "jam",
+    "b": "yam",
+    "sayable": true
+   },
+   {
+    "a": "joke",
+    "b": "yolk",
+    "sayable": true
+   },
+   {
+    "a": "jaw",
+    "b": "yaw",
+    "sayable": true
+   },
+   {
+    "a": "juice",
+    "b": "use",
+    "sayable": true
+   },
+   {
+    "a": "jeer",
+    "b": "year",
+    "sayable": true
+   },
+   {
+    "a": "Jess",
+    "b": "yes",
+    "sayable": true
+   },
+   {
+    "a": "jello",
+    "b": "yellow",
+    "sayable": true
+   },
+   {
+    "a": "jot",
+    "b": "yacht",
+    "sayable": false
+   },
+   {
+    "a": "jarred",
+    "b": "yard",
+    "sayable": false
+   },
+   {
+    "a": "major",
+    "b": "mayor",
+    "sayable": true
+   },
+   {
+    "a": "jeers",
+    "b": "years",
+    "sayable": true
+   },
+   {
+    "a": "Jale",
+    "b": "Yale",
+    "sayable": false
+   },
+   {
+    "a": "jewel",
+    "b": "you'll",
+    "sayable": false
+   }
+  ]
+ },
+ {
+  "id": "schwa",
+  "title": "accept / except",
+  "sounds": "/ə/ in weak syllables",
+  "tip": "Spanish gives every vowel its full sound. In English most unstressed vowels shrink to a short, relaxed 'uh' (/ə/): aCCEPT starts with 'uh', not 'a'; exCEPT starts with 'ih'.",
+  "pairs": [
+   {
+    "a": "accept",
+    "b": "except",
+    "sayable": true
+   },
+   {
+    "a": "affect",
+    "b": "effect",
+    "sayable": true
+   },
+   {
+    "a": "allusion",
+    "b": "illusion",
+    "sayable": true
+   },
+   {
+    "a": "addition",
+    "b": "edition",
+    "sayable": true
+   },
+   {
+    "a": "elicit",
+    "b": "illicit",
+    "sayable": false
+   },
+   {
+    "a": "allude",
+    "b": "elude",
+    "sayable": false
+   },
+   {
+    "a": "Alan",
+    "b": "Ellen",
+    "sayable": false
+   },
+   {
+    "a": "Lennon",
+    "b": "Lenin",
+    "sayable": false
+   },
+   {
+    "a": "a lot",
+    "b": "allot",
+    "sayable": false
+   },
+   {
+    "a": "sofa",
+    "b": "so far",
+    "sayable": false
+   },
+   {
+    "a": "teacher",
+    "b": "teach her",
+    "sayable": false
+   },
+   {
+    "a": "better",
+    "b": "bet her",
+    "sayable": false
+   }
+  ]
+ }
+]
