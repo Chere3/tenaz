@@ -65,11 +65,19 @@ final class SignalProbes {
         }
     }
 
+    /// Busy events within `window` of now, for a meeting claim's corroboration (`MeetingClaim`).
+    func busyEvents(within window: TimeInterval) -> [DateInterval] {
+        (currentEvents(window: window) ?? []).compactMap { e in
+            guard let s = e.startDate, let end = e.endDate, s <= end else { return nil }
+            return DateInterval(start: s, end: end)
+        }
+    }
+
     /// Busy, timed, not-declined events around now; empty without Calendar access.
-    private func currentEvents() -> [EKEvent]? {
+    private func currentEvents(window: TimeInterval = 300) -> [EKEvent]? {
         guard calendarAuthorized else { return [] } // no access: rely on the other signals
         let now = Date()
-        let predicate = eventStore.predicateForEvents(withStart: now.addingTimeInterval(-300), end: now.addingTimeInterval(300), calendars: nil)
+        let predicate = eventStore.predicateForEvents(withStart: now.addingTimeInterval(-window), end: now.addingTimeInterval(window), calendars: nil)
         return eventStore.events(matching: predicate).filter { event in
             guard !event.isAllDay, event.availability != .free else { return false }
             let declined = event.attendees?.contains { $0.isCurrentUser && $0.participantStatus == .declined } ?? false

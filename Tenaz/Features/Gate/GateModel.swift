@@ -101,7 +101,7 @@ final class GateModel {
         onFinish(.skipped)
     }
 
-    /// "Joining a call": free, closes now, gates wait 60 min.
+    /// "Joining a call": closes now, gates wait 60 min; free only when a meeting corroborates it.
     func joiningCall() { onFinish(.deferredMeeting) }
 
     /// 5 minutes are up. Idle and untouched is free; typed then left costs under Response cost.

@@ -20,7 +20,7 @@ public struct DayStatRecord: Codable, Equatable, Sendable, FetchableRecord, Pers
     /// The kill switch or "Pause 1 h" was used: the day qualifies only if the minimum was done
     /// in-app, and no freeze can cover it (PLAN F9, F10 honest hatches).
     public var hatchUsed = false
-    /// Uncorroborated "I'm in a meeting" claims today (the first 2 are free).
+    /// Uncorroborated "I'm in a meeting" claims today (each one costs under Response cost).
     public var meetingClaims = 0
     /// Set when the day has been settled (missed-minimum costs applied, freezes decided).
     public var closed = false

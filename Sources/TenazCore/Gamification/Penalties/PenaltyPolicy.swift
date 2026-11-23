@@ -11,8 +11,6 @@ public enum PenaltyPolicy {
     public static let softFreezeAfterMissedDays = 2
     /// The welcome-back day (3+ missed days) gives back this much Vitality, once.
     public static let welcomeBackVitality = 10
-    /// Uncorroborated "I'm in a meeting" claims that stay free each day.
-    public static let freeMeetingClaimsPerDay = 2
 
     public struct Day: Equatable, Sendable {
         public var vitalityLost = 0

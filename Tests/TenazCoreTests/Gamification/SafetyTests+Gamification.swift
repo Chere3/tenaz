@@ -90,7 +90,7 @@ extension SafetyTests {
         for kind in PenaltyRuleKind.allCases { #expect(!Contract.empty.isActive(kind, at: f.engine.nowMs)) }
         // With no rule on, every skip and timeout is free.
         let events: [GamificationEvent] = [.gateSkipped(useMercy: false), .overlaySkipped, .gateTimedOut(abandoned: true),
-                                           .meetingClaimUncorroborated(workCalendarVisible: true)]
+                                           .meetingClaimUncorroborated]
         for event in events {
             let fx = try f.engine.handle(event)
             #expect(fx.vitalityDelta == 0)

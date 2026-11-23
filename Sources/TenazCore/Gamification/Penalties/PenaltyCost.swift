@@ -5,7 +5,7 @@ public enum PenaltyCost: String, Codable, CaseIterable, Sendable {
     /// `timeoutAbandoned`: typed into the gate, then used another app over it. `timeoutIdle` is free.
     case gateTimeoutAbandoned
     case missedMinimum
-    /// "I'm in a meeting" beyond the 2 free uncorroborated claims a day, with a visible work calendar.
+    /// "I'm in a meeting" with no live meeting signal and no calendar event within ±10 min.
     case meetingClaimUncorroborated
     case examStake
 

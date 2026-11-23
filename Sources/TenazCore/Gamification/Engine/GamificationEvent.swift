@@ -11,9 +11,9 @@ public enum GamificationEvent: Equatable, Sendable {
     /// (-10 under Response cost); otherwise it is `timeoutIdle` and free.
     case gateTimedOut(abandoned: Bool)
     case overlaySkipped
-    /// "I'm in a meeting" / "Joining a call" with no meeting signal. The first 2 a day are free; after
-    /// that -3 under Response cost, but only when a work calendar is configured and visible (F14).
-    case meetingClaimUncorroborated(workCalendarVisible: Bool)
+    /// "I'm in a meeting" / "Joining a call" with no live meeting signal and no calendar event within
+    /// ±10 min (`MeetingClaim`). -3 under Response cost from the first one; no free daily allowance.
+    case meetingClaimUncorroborated
     /// Gives back a penalty: a meeting signal corroborated the claim later, or a meeting started while
     /// the surface was visible (`deferredMidway`). Pass `AppliedPenalty.eventId`.
     case penaltyRefunded(eventId: Int64)
