@@ -35,6 +35,7 @@ final class IntrusionCoordinator {
     @ObservationIgnored private var watchTask: Task<Void, Never>?
     @ObservationIgnored private var pendingTask: Task<Void, Never>?
     @ObservationIgnored private var unlockTask: Task<Void, Never>?
+    @ObservationIgnored private var claimRecheckTask: Task<Void, Never>?
     @ObservationIgnored private var idleTimer: Timer?
     @ObservationIgnored private var keyMonitor: Any?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -379,17 +380,34 @@ final class IntrusionCoordinator {
         if let smokeName { endSmoke(smokeName, outcome: outcome, durationMs: row.durationMs ?? 0) }
     }
 
-    /// "I'm in a meeting" / "Joining a call": always works at once. Free when a meeting signal
-    /// corroborates it; otherwise counted (and priced only under Response cost, after 2 a day).
+    /// "I'm in a meeting" / "Joining a call": always works at once. Free when a live meeting signal or
+    /// a calendar event within ±10 min corroborates it (`MeetingClaim`); otherwise it costs from the
+    /// first claim under Response cost, and a meeting found in the next 10 min gives the cost back.
     private func meetingClaim(joiningCall: Bool, now: Date) {
         UserDefaults.standard.set(now.addingTimeInterval(Self.meetingMinutes * 60).timeIntervalSince1970,
                                   forKey: IntrusionSettings.Keys.meetingUntil)
-        let corroborated = IntrusionDecider.mustCloseVisible(killSwitch: KillSwitchState(), signals: probes.read(),
-                                                             policy: InterruptionPolicy(), now: now) != nil
+        let corroborated = claimCorroborated(now: now)
         try? store?.logHatch(joiningCall ? .joiningCall : .meetingClaim, corroborated: corroborated, at: now)
-        if !corroborated {
-            _ = try? env.gamification?.handle(.meetingClaimUncorroborated(workCalendarVisible: SignalProbes.calendarGranted))
+        guard !corroborated,
+              let id = (try? env.gamification?.handle(.meetingClaimUncorroborated))?.penalty?.eventId else { return }
+        claimRecheckTask?.cancel()
+        claimRecheckTask = Task { [weak self] in
+            let deadline = now.addingTimeInterval(MeetingClaim.recheckWindow)
+            while Date() < deadline {
+                try? await Task.sleep(for: .seconds(30))
+                guard let self, !Task.isCancelled else { return }
+                if self.claimCorroborated(now: Date()) {
+                    _ = try? self.env.gamification?.handle(.penaltyRefunded(eventId: id))
+                    return
+                }
+            }
         }
+    }
+
+    private func claimCorroborated(now: Date) -> Bool {
+        let live = IntrusionDecider.mustCloseVisible(killSwitch: KillSwitchState(), signals: probes.read(),
+                                                     policy: InterruptionPolicy(), now: now) != nil
+        return MeetingClaim.isCorroborated(liveMeetingSignal: live, events: probes.busyEvents(within: MeetingClaim.calendarWindow), now: now)
     }
 
     /// The popover's "Pause intrusions 1 h": instant, free, counted (F10 honest hatches).

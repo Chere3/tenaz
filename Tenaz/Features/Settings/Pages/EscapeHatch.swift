@@ -22,7 +22,7 @@ struct EscapeHatch: Identifiable {
         EscapeHatch(id: "snooze", symbol: "zzz", title: "Snooze 5 minutes", keys: ["⌃", "⌥", "⌘", "S"],
                     what: "Free, 3 times a day. “Not now” on the 20-second warning snoozes 15 minutes."),
         EscapeHatch(id: "meeting", symbol: "person.2.wave.2.fill", title: "“I'm in a meeting” / “Joining a call”", keys: [],
-                    what: "Closes now. Nothing for 60 minutes. Free when Tenaz sees a meeting, and twice a day anyway."),
+                    what: "Closes now. Nothing for 60 minutes. Free when Tenaz sees a meeting or your calendar has one within 10 minutes; otherwise, with Response cost on, it costs 3 Vitality, given back if a meeting shows up in the next 10 minutes."),
         EscapeHatch(id: "pause", symbol: "pause.circle.fill", title: "Pause 1 hour", keys: [],
                     what: "From the menu bar. Free."),
         EscapeHatch(id: "auto", symbol: "video.slash.fill", title: "Meetings close it for you", keys: [],

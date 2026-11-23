@@ -134,11 +134,9 @@ extension GamificationEngine {
             if abandoned { try charge(.gateTimeoutAbandoned) }
         case .overlaySkipped:
             try charge(.overlaySkip, escaped: true)
-        case let .meetingClaimUncorroborated(workCalendarVisible):
+        case .meetingClaimUncorroborated:
             stat.meetingClaims += 1
-            if stat.meetingClaims > PenaltyPolicy.freeMeetingClaimsPerDay, workCalendarVisible {
-                try charge(.meetingClaimUncorroborated, escaped: true)
-            }
+            try charge(.meetingClaimUncorroborated, escaped: true)
         case let .penaltyRefunded(id):
             try refund(id)
         case .intrusionsPaused:

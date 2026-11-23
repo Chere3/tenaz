@@ -48,14 +48,24 @@ struct PenaltyTests {
         #expect(try f.engine.handle(.gateTimedOut(abandoned: true)).vitalityDelta == -10)
     }
 
-    @Test func meetingClaimsFreeTwiceADayThenCounted() throws {
+    @Test func uncorroboratedMeetingClaimIsFreeWithoutResponseCost() throws {
+        let f = try GamificationFixture()
+        let r = try f.engine.handle(.meetingClaimUncorroborated)
+        #expect(r.vitalityDelta == 0)
+        #expect(r.penalty == nil)
+        #expect(try f.state.today.meetingClaims == 1)
+    }
+
+    @Test func uncorroboratedMeetingClaimCostsFromTheFirst() throws {
         let f = try GamificationFixture()
         try f.arm(.responseCost)
-        for _ in 0..<2 { #expect(try f.engine.handle(.meetingClaimUncorroborated(workCalendarVisible: true)).penalty == nil) }
-        #expect(try f.engine.handle(.meetingClaimUncorroborated(workCalendarVisible: false)).penalty == nil)
-        let charged = try f.engine.handle(.meetingClaimUncorroborated(workCalendarVisible: true))
-        #expect(charged.vitalityDelta == -3)
-        #expect(try f.state.today.meetingClaims == 4)
+        let first = try f.engine.handle(.meetingClaimUncorroborated)
+        #expect(first.vitalityDelta == -3)
+        #expect(try f.engine.handle(.meetingClaimUncorroborated).vitalityDelta == -3)
+        #expect(try f.state.today.meetingClaims == 2)
+        // A meeting found later gives it back.
+        let id = try #require(first.penalty?.eventId)
+        #expect(try f.engine.handle(.penaltyRefunded(eventId: id)).vitalityDelta == 3)
     }
 
     @Test func refundGivesThePenaltyBack() throws {
