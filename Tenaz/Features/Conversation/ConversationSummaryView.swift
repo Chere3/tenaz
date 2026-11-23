@@ -74,12 +74,13 @@ struct ConversationSummaryView: View {
     }
 
     private var hero: String {
-        guard let s = state.summary else { return "Saved" }
+        guard let s = state.summary else { return state.learnerTurns == 0 ? "Nothing yet" : "Saved" }
         return "\(Int((s.score * 100).rounded()))%"
     }
 
     private var subline: String {
         var parts: [String] = []
+        if state.learnerTurns == 0 { return "You ended before your first turn, so nothing was saved." }
         if let note = state.summary?.note, !note.isEmpty { parts.append(note) } else if state.summary == nil {
             parts.append("Claude couldn't score this one, but your turns count.")
         }

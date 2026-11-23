@@ -96,9 +96,11 @@ final class ConversationModel {
         micOpen = true
         if let task = state.currentTask { startClock(task.answerSeconds) }
         let heard = await transcriber.listen(listenOptions)
+        // A cancelled driver was replaced (or the screen closed): the new owner already reset the mic and clock.
+        guard !Task.isCancelled else { return }
         micOpen = false
         stopClock()
-        guard !Task.isCancelled, state.phase == .listening else { return }
+        guard state.phase == .listening else { return }
         guard let heard else { return }
         guard heard.ending != .noSpeech, !heard.text.trimmingCharacters(in: .whitespaces).isEmpty else {
             heardNothing = true
@@ -229,9 +231,10 @@ final class ConversationModel {
         secondsLeft = seconds
         while let left = secondsLeft, left > 0, !Task.isCancelled {
             try? await Task.sleep(for: tick)
+            guard !Task.isCancelled else { return }
             secondsLeft = left - 1
         }
-        secondsLeft = nil
+        if !Task.isCancelled { secondsLeft = nil }
     }
 
     private func startClock(_ seconds: Int) {
