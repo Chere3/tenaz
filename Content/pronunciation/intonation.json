@@ -1,0 +1,22 @@
+[
+ {"id": "in-ready", "text": "Are you ready to start?", "tune": "rise", "note": "Yes/no question: the voice goes up at the end."},
+ {"id": "in-hear", "text": "Can everyone hear me?", "tune": "rise", "note": "Yes/no question: up."},
+ {"id": "in-slides", "text": "Do you have the slides?", "tune": "rise", "note": "Yes/no question: up."},
+ {"id": "in-join", "text": "Is Maria joining us today?", "tune": "rise", "note": "Yes/no question: up."},
+ {"id": "in-friday", "text": "You mean next Friday?", "tune": "rise", "note": "Checking: a statement said as a question goes up."},
+ {"id": "in-possible", "text": "Would that be possible?", "tune": "rise", "note": "Polite yes/no question: up."},
+ {"id": "in-finished", "text": "Have you finished the report?", "tune": "rise", "note": "Yes/no question: up."},
+ {"id": "in-screen", "text": "Could you share your screen?", "tune": "rise", "note": "A request as a yes/no question: up."},
+ {"id": "in-when", "text": "When is the deadline?", "tune": "fall", "note": "Wh- question: the voice goes down at the end."},
+ {"id": "in-what", "text": "What do you think about it?", "tune": "fall", "note": "Wh- question: down."},
+ {"id": "in-why", "text": "Why did the numbers drop?", "tune": "fall", "note": "Wh- question: down."},
+ {"id": "in-who", "text": "Who is presenting next?", "tune": "fall", "note": "Wh- question: down."},
+ {"id": "in-how", "text": "How long will it take?", "tune": "fall", "note": "Wh- question: down."},
+ {"id": "in-agree", "text": "I completely agree with you.", "tune": "fall", "note": "Statement: down, and it sounds sure."},
+ {"id": "in-later", "text": "Let's discuss it later.", "tune": "fall", "note": "Statement: down."},
+ {"id": "in-thanks", "text": "Thanks for joining, everyone.", "tune": "fall", "note": "Statement: down."},
+ {"id": "in-done", "text": "We finished the first phase last week.", "tune": "fall", "note": "Statement: down. A rise here sounds unsure."},
+ {"id": "in-sorry", "text": "Sorry, I didn't catch that.", "tune": "fall", "note": "Statement: down."},
+ {"id": "in-plan", "text": "The plan is to launch in March.", "tune": "fall", "note": "Statement: down."},
+ {"id": "in-point", "text": "That's a really good point.", "tune": "fall", "note": "Statement: down."}
+]

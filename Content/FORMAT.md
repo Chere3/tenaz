@@ -136,3 +136,12 @@ Tena's growth gates as tunable data (`StageConfig`, PLAN F8). `mastered` defines
 ## Fun apps: `Content/funapps.json`
 
 `[{"id": "com.hnc.Discord", "label": "Discord"}]`: the bundle ids the Contract's fun-app speed bump watches (`FunAppSpeedBump`). Browsers are not fun apps.
+
+## Pronunciation drills: `Content/pronunciation/*.json`
+
+Loaded by `PronunciationContent.load(from:)`; `problems()` (run by the tests and `--tenaz-selftest pronunciation`) must stay empty.
+
+- `minimal-pairs.json`: `[{"id", "title", "sounds", "tip", "pairs": [{"a", "b", "sayable"?, "acceptA"?, "acceptB"?}]}]`, one entry per contrast a Spanish speaker merges. `sayable: false` (default true) keeps a pair for listening only, when one word is too rare or name-like for the recogniser to return. `acceptA` / `acceptB` are homophones of that word only (never its pair). Aim for 25 pairs per contrast where English has them.
+- `read-aloud.json`: `[{"id", "cefr", "title", "text"}]`, 40–140 words, at the learner's level, work or everyday topics.
+- `stress.json`: `[{"word", "syllables", "stress", "carrier", "note"}]`: `syllables` must spell the word, `stress` is the 0-based stressed syllable, `carrier` is a short sentence containing the word so the voice says the right one (PREsent vs preSENT).
+- `intonation.json`: `[{"id", "text", "tune": "rise" | "fall", "note"}]`.

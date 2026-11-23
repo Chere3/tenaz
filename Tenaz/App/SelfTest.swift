@@ -46,6 +46,8 @@ enum SelfTest {
             return await voice(environment: env)
         case "practice":
             return await practice()
+        case "pronunciation":
+            return await pronunciation(environment: env)
         case "mascot":
             return mascot()
         case "mascot-dump":
