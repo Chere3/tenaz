@@ -44,6 +44,9 @@ public enum ContentValidator {
         let lowered = Set(entry.distractors.map { $0.lowercased() })
         if lowered.count != entry.distractors.count || lowered.contains(entry.answer.lowercased()) { p.append("distractors must be distinct and differ from answer") }
         if CEFRLevel(label: entry.cefr) == nil { p.append("bad cefr \(entry.cefr)") }
+        for e in entry.examples ?? [] where CardPrompt.clozeBlank(e, answer: entry.answer) == nil {
+            p.append("examples entry lacks answer \"\(entry.answer)\" as a whole word: \(e)")
+        }
         return p
     }
 

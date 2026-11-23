@@ -27,6 +27,7 @@ The first bank was original text written for Tenaz (by Claude). New files may be
 - `distractors`: exactly 3 words of the same part of speech and the same inflection as `answer`, each clearly WRONG in that sentence, and different from each other and from `answer`.
 - `note`: a short tip in English for Spanish speakers (false friend, preposition, pronunciation), or "".
 - `tags`: from: core, verb-pattern, academic, workplace, meetings, tech, phrasal, collocation, intensifier, false-friend, linker, preposition, idiom, error-pattern.
+- Optional `examples`: extra English sentences that each contain `answer` as a whole word (same form). Cloze cards rotate between `cloze` and these (blanked at the first `answer`), a different one per review; the graded answer stays `answer`. Leave it out when there is only `example`.
 - Optional `source`, `license`: where a converted entry came from (see "Provenance and licenses").
 
 ## Exam items: `Content/items/*.json`

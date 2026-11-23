@@ -27,6 +27,6 @@ public struct PromptBook: Sendable {
         // Rare parts of speech borrow from every gloss so there are always 3 wrong options.
         let samePos = Set(glossesByPos[entry.pos] ?? []).subtracting([entry.es])
         let pool = samePos.count >= 3 ? glossesByPos[entry.pos] ?? [] : (glossesByPos[entry.pos] ?? []) + allGlosses
-        return CardPrompt.make(entry: entry, type: card.type, glossPool: pool)
+        return CardPrompt.make(entry: entry, type: card.type, glossPool: pool, contextSeed: CardPrompt.contextSeed(for: card))
     }
 }

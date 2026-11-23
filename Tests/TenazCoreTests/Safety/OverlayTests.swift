@@ -19,6 +19,13 @@ struct OverlayTests {
         #expect(!batch.contains { $0.card.type == .production || $0.card.type == .spelling })
     }
 
+    @Test func batchInterleavesTypesAndAllowsChoice() {
+        let items = [item("a", .cloze), item("b", .cloze), item("c", .cloze), item("d", .recognition), item("e", .recall)]
+        let batch = OverlayBatch.pick(items).map(\.card.type)
+        #expect(batch == [.cloze, .recognition, .cloze])
+        #expect(OverlayBatch.types.contains(.recognition))
+    }
+
     @Test func earlyKeystrokesIgnored() {
         let shown = F.now
         let guardrail = EarlyInputGuard(shownAt: shown)

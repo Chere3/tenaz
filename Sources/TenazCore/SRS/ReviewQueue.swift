@@ -6,8 +6,8 @@ public enum ReviewQueue {
     /// suspended. New cards: at most `newPerDay` note introductions minus those already made today,
     /// plus unlocked siblings at most 1 per `reviewsPerNew` due cards; none while more than
     /// `suspendNewAboveDue` are due. New cards are interleaved 1 per `reviewsPerNew` reviews (spares go
-    /// last), the whole set fits the daily cap, then it is reordered so no type or topic runs longer
-    /// than `maxSameInARow` when another card can go there. `picked` are notes the learner chose with
+    /// last), the whole set fits the daily cap, then it is reordered so the same type or note
+    /// never comes twice in a row and no type or topic runs longer than `maxSameInARow`, when the pool allows. `picked` are notes the learner chose with
     /// "Learn this next" (`deck_pick`): they are introduced before any other new note, within the budget.
     public static func build(
         cards: [CardRecord], notes: [String: NoteRecord], today: DailyCounts, day: Int, now: Date,
@@ -61,20 +61,49 @@ public enum ReviewQueue {
         return spread(merged, notes: notes, maxRun: limits.maxSameInARow)
     }
 
-    /// Greedy reorder: take the earliest card that does not make a run of `maxRun + 1` of one type
-    /// and one topic; else one that at least breaks the type run; else the earliest.
+    /// Greedy reorder, earliest card first among the best tier: a card of a different type and note
+    /// than the last one with its topic under `maxRun` in a row; else a different type and note; else
+    /// a type run under `maxRun` and a different note; else a type run under `maxRun`; else a
+    /// different note; else the earliest. A choice that would force a type run over `maxRun` later
+    /// (too few other types left) is skipped while another fits. The first card always stays first.
     static func spread(_ cards: [CardRecord], notes: [String: NoteRecord], maxRun: Int) -> [CardRecord] {
-        var rest = cards
-        var out: [CardRecord] = []
-        func topic(_ c: CardRecord) -> String { notes[c.noteId]?.topic ?? "" }
-        func runs(_ c: CardRecord, _ key: (CardRecord) -> String) -> Bool {
-            out.count >= maxRun && out.suffix(maxRun).allSatisfy { key($0) == key(c) }
+        interleave(cards, card: { $0 }, topic: { notes[$0.noteId]?.topic ?? "" }, maxRun: maxRun)
+    }
+
+    /// `spread` over any item that carries a card (the overlay batch uses it on session items).
+    public static func interleave<T>(_ items: [T], card: @escaping (T) -> CardRecord, topic: @escaping (T) -> String, maxRun: Int) -> [T] {
+        var rest = items
+        var out: [T] = []
+        var counts: [CardType: Int] = [:]
+        for i in items { counts[card(i).type, default: 0] += 1 }
+        func run<K: Equatable>(_ key: K, _ f: (T) -> K) -> Int {
+            var n = 0
+            for x in out.reversed() { if f(x) == key { n += 1 } else { break } }
+            return n
         }
         while !rest.isEmpty {
-            let i = rest.firstIndex { !runs($0, { $0.type.rawValue }) && !runs($0, topic) }
-                ?? rest.firstIndex { !runs($0, { $0.type.rawValue }) }
-                ?? 0
-            out.append(rest.remove(at: i))
+            let last = out.last.map(card)
+            func newType(_ c: CardRecord) -> Bool { c.type != last?.type }
+            func newNote(_ c: CardRecord) -> Bool { c.noteId != last?.noteId }
+            func typeOK(_ c: CardRecord) -> Bool { run(c.type, { card($0).type }) < maxRun }
+            func feasible(_ c: CardRecord) -> Bool {
+                var left = counts
+                left[c.type, default: 0] -= 1
+                let total = left.values.reduce(0, +), top = left.values.max() ?? 0
+                return top <= maxRun * (total - top + 1)
+            }
+            let tiers: [(T) -> Bool] = [
+                { let c = card($0); return newType(c) && newNote(c) && run(topic($0), topic) < maxRun && feasible(c) },
+                { let c = card($0); return newType(c) && newNote(c) && feasible(c) },
+                { let c = card($0); return typeOK(c) && newNote(c) && feasible(c) },
+                { typeOK(card($0)) },
+                { newNote(card($0)) },
+            ]
+            // The head stays first (learning steps, "Learn this next" picks).
+            let i = out.isEmpty ? 0 : tiers.lazy.compactMap { rest.firstIndex(where: $0) }.first ?? 0
+            let picked = rest.remove(at: i)
+            counts[card(picked).type, default: 0] -= 1
+            out.append(picked)
         }
         return out
     }

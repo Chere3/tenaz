@@ -63,24 +63,39 @@ struct QueueTests {
         #expect(types == ["chunk": .recall, "pattern": .cloze, "word": .recognition])
     }
 
-    @Test func siblingsUnlockAtThreeDaysWithoutSpendingBudget() {
+    @Test func siblingsUnlockAfterOneSuccessfulReviewWithoutSpendingBudget() {
         // 8 due reviews on other notes, so siblings have room (1 per 4 reviews).
         var notes = (0..<8).map { F.note("due\($0)") }
         var cards = notes.map { F.reviewCard($0.id, .recognition) }
-        notes.append(F.note("young"))
-        notes.append(F.note("grown"))
-        cards += [F.reviewCard("young", .recognition, stability: 2.9, dueOffset: 3600), F.newCard("young", .cloze)]
-        cards += [F.reviewCard("grown", .recognition, stability: 3.0, dueOffset: 3600), F.newCard("grown", .cloze)]
+        notes += ["failed", "passed", "graduated"].map { F.note($0) }
+        var failed = F.reviewCard("failed", .recognition, stability: 0.2, dueOffset: 3600)
+        failed.state = .learning
+        var passed = F.reviewCard("passed", .recognition, stability: 1.2, dueOffset: 3600)
+        passed.state = .learning
+        cards += [failed, F.newCard("failed", .cloze), passed, F.newCard("passed", .cloze)]
+        cards += [F.reviewCard("graduated", .recognition, stability: 0.5, dueOffset: 3600), F.newCard("graduated", .cloze)]
         let set = build(cards, notes, today: DailyCounts(newIntroduced: 5, answered: 5))
-        #expect(set.contains { $0.id == "grown:C" }, "unlocked sibling, even with the note budget spent")
-        #expect(!set.contains { $0.id == "young:C" }, "primary below 3 d keeps siblings locked")
+        #expect(set.contains { $0.id == "passed:C" }, "unlocked sibling, even with the note budget spent")
+        #expect(set.contains { $0.id == "graduated:C" }, "a primary in review has had a successful review")
+        #expect(!set.contains { $0.id == "failed:C" }, "a primary with only an Again keeps siblings locked")
     }
 
-    @Test func productionWaitsForSevenDayClozeOrRecall() {
+    @Test func siblingsUnlockForChunksToo() {
+        let notes = [F.note("c", kind: .chunk)]
+        var primary = F.reviewCard("c", .recall, stability: 2.3, dueOffset: 3600)
+        primary.state = .learning
+        let byNote = [primary, F.newCard("c", .cloze), F.newCard("c", .recognition), F.newCard("c", .collocation)]
+        for t in [CardType.cloze, .recognition, .collocation] {
+            let card = byNote.first { $0.type == t }!
+            #expect(CardUnlock.availability(of: card, kind: notes[0].kind, noteCards: byNote) == .sibling)
+        }
+    }
+
+    @Test func productionWaitsForThreeDayClozeOrRecall() {
         let notes = (0..<8).map { F.note("due\($0)") } + [F.note("a"), F.note("b")]
         var cards = (0..<8).map { F.reviewCard("due\($0)", .recognition) }
-        cards += [F.reviewCard("a", .recognition, stability: 30, dueOffset: 9999), F.reviewCard("a", .cloze, stability: 6.9, dueOffset: 9999), F.newCard("a", .production)]
-        cards += [F.reviewCard("b", .recognition, stability: 30, dueOffset: 9999), F.reviewCard("b", .recall, stability: 7, dueOffset: 9999), F.newCard("b", .production)]
+        cards += [F.reviewCard("a", .recognition, stability: 30, dueOffset: 9999), F.reviewCard("a", .cloze, stability: 2.9, dueOffset: 9999), F.newCard("a", .production)]
+        cards += [F.reviewCard("b", .recognition, stability: 30, dueOffset: 9999), F.reviewCard("b", .recall, stability: 3, dueOffset: 9999), F.newCard("b", .production)]
         let ids = build(cards, notes).map(\.id)
         #expect(ids.contains("b:P"))
         #expect(!ids.contains("a:P"))
@@ -148,5 +163,33 @@ struct QueueTests {
         for i in 3..<types.count {
             #expect(Set(types[(i - 3)...i]).count > 1, "4 \(types[i]) in a row at \(i)")
         }
+    }
+
+    @Test func typesAlternateWhenThePoolAllows() {
+        let notes = (0..<12).map { F.note("n\($0)", tag: "t\($0 % 5)") }
+        // Due order: 6 cloze, then 3 recall, then 3 recognition.
+        let order: [CardType] = Array(repeating: .cloze, count: 6) + Array(repeating: .recall, count: 3) + Array(repeating: .recognition, count: 3)
+        let cards = notes.enumerated().map { i, n in F.reviewCard(n.id, order[i], dueOffset: -Double(1000 - i)) }
+        let types = build(cards, notes).map(\.type)
+        #expect(types.count == 12)
+        for i in 1..<types.count { #expect(types[i] != types[i - 1], "same type back to back at \(i): \(types)") }
+    }
+
+    @Test func lopsidedPoolStillCapsRunsAtThree() {
+        // 8 cloze, 2 recall: alternating early would leave 5+ cloze at the end.
+        let order: [CardType] = Array(repeating: .cloze, count: 8) + [.recall, .recall]
+        let cards = order.enumerated().map { i, t in F.reviewCard("n\(i)", t, dueOffset: -Double(1000 - i)) }
+        let notes = F.notes((0..<10).map { F.note("n\($0)", tag: "t\($0)") })
+        let types = ReviewQueue.spread(cards, notes: notes, maxRun: 3).map(\.type)
+        var run = 1
+        for i in 1..<types.count { run = types[i] == types[i - 1] ? run + 1 : 1; #expect(run <= 3, "\(types)") }
+    }
+
+    @Test func sameNoteNeverBackToBackWhenAvoidable() {
+        let cards = [F.reviewCard("a", .cloze), F.reviewCard("a", .recall), F.reviewCard("b", .cloze), F.reviewCard("b", .recognition)]
+        let notes = F.notes([F.note("a"), F.note("b")])
+        let out = ReviewQueue.spread(cards, notes: notes, maxRun: 3)
+        for i in 1..<out.count { #expect(out[i].noteId != out[i - 1].noteId, "\(out.map(\.id))") }
+        for i in 1..<out.count { #expect(out[i].type != out[i - 1].type, "\(out.map(\.id))") }
     }
 }

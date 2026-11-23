@@ -23,8 +23,9 @@ public struct CardPrompt: Equatable, Sendable {
         return types
     }
 
-    /// `glossPool` supplies the wrong Spanish options for recognition cards.
-    public static func make(entry: VocabEntry, type: CardType, glossPool: [String]) -> CardPrompt {
+    /// `glossPool` supplies the wrong Spanish options for recognition cards. `contextSeed` picks the
+    /// cloze sentence among `cloze` and the entry's `examples` (same answer whichever is shown).
+    public static func make(entry: VocabEntry, type: CardType, glossPool: [String], contextSeed: UInt64 = 0) -> CardPrompt {
         let seed = stableHash(entry.id)
         switch type {
         case .recognition:
@@ -40,7 +41,8 @@ public struct CardPrompt: Equatable, Sendable {
             options.insert(entry.es, at: at)
             return CardPrompt(type: type, text: entry.headword, hint: entry.example, options: options, correctOption: at, expected: nil, accepted: [])
         case .cloze:
-            return typed(type, entry.cloze, hint: entry.es, expected: entry.answer, also: [])
+            let contexts = clozeContexts(entry)
+            return typed(type, contexts[Int(contextSeed % UInt64(contexts.count))], hint: entry.es, expected: entry.answer, also: [])
         case .recall:
             return typed(type, entry.es, hint: entry.definition, expected: entry.headword, also: [entry.answer])
         case .collocation:
@@ -63,6 +65,24 @@ public struct CardPrompt: Equatable, Sendable {
         }
         return nil
     }
+
+    /// `cloze` first, then each distinct example blanked at its first whole-word `answer`.
+    public static func clozeContexts(_ entry: VocabEntry) -> [String] {
+        var out = [entry.cloze]
+        for e in entry.examples ?? [] {
+            if let c = clozeBlank(e, answer: entry.answer), !out.contains(c) { out.append(c) }
+        }
+        return out
+    }
+
+    /// The sentence with its first whole-word `answer` replaced by `____`, or nil.
+    public static func clozeBlank(_ sentence: String, answer: String) -> String? {
+        guard !answer.isEmpty, let r = wholeWordRange(of: answer, in: sentence) else { return nil }
+        return sentence.replacingCharacters(in: r, with: "____")
+    }
+
+    /// Seed for the cloze context: a new sentence per review, the same on every launch.
+    public static func contextSeed(for card: CardRecord) -> UInt64 { stableHash("\(card.id)#\(card.reps)") }
 
     private static func typed(_ type: CardType, _ text: String, hint: String?, expected: String, also: [String]) -> CardPrompt {
         let accepted = also.filter { $0.lowercased() != expected.lowercased() }
