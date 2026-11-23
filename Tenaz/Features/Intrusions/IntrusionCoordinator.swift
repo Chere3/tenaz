@@ -421,8 +421,9 @@ final class IntrusionCoordinator {
     }
 
     private func log(_ surface: IntrusionSurface, trigger: IntrusionTrigger, verdict: IntrusionVerdict, outcome: IntrusionOutcome, mode: OverlayMode?) {
-        let row = IntrusionLogRecord(ts: IntrusionStore.ms(Date()), surface: surface, trigger: trigger, decision: verdict.decision,
+        var row = IntrusionLogRecord(ts: IntrusionStore.ms(Date()), surface: surface, trigger: trigger, decision: verdict.decision,
                                      reason: verdict.reason, outcome: outcome, mode: mode, frontmostBundleId: SignalProbes.frontmostBundleId)
+        row.assertionHolders = SignalProbes.displaySleepHolders().map { $0.joined(separator: ",") }
         _ = try? store?.log(row)
     }
 

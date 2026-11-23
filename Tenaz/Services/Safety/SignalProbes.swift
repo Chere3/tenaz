@@ -34,7 +34,8 @@ final class SignalProbes {
             // Only presentation apps in front are a hard signal; call/chat apps limit to sticker mode.
             meetingAppFrontmost: MeetingApps.classify(frontmost: Self.frontmostBundleId) == .presentation,
             calendarEventNow: calendarEventNow(),
-            displaySleepPreventedByOtherApp: Self.otherAppPreventsDisplaySleep(),
+            displaySleepPreventedByOtherApp: VideoPlayback.isPlaying(
+                holders: Self.displaySleepHolders(), frontmost: Self.frontmostBundleId, frontmostFullscreen: Self.frontmostFullscreen()),
             focusModeOn: false,
             idleSeconds: CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!),
             tenazUsesMicrophone: tenazUsesMicrophone
@@ -130,22 +131,39 @@ final class SignalProbes {
         return false
     }
 
-    /// True when another process holds a "keep the display on" assertion (presentations, calls, video).
-    static func otherAppPreventsDisplaySleep() -> Bool? {
+    /// Bundle ids (or process names) of other processes holding a "keep the display on" assertion
+    /// (presentations, calls, video, browser tabs). nil when the table can't be read.
+    static func displaySleepHolders() -> [String]? {
         var unmanaged: Unmanaged<CFDictionary>?
         guard IOPMCopyAssertionsByProcess(&unmanaged) == kIOReturnSuccess, let dict = unmanaged?.takeRetainedValue() as? [NSNumber: [[String: Any]]] else { return nil }
         let me = ProcessInfo.processInfo.processIdentifier
+        var holders: [String] = []
         for (pid, assertions) in dict where pid.int32Value != me {
-            for a in assertions {
+            let holds = assertions.contains { a in
                 let type = a[kIOPMAssertionTypeKey as String] as? String ?? ""
                 let name = (a[kIOPMAssertionNameKey as String] as? String ?? "").lowercased()
-                // Ignore the system's own short "user is active" pulses and our own apps.
-                if type == kIOPMAssertionTypePreventUserIdleDisplaySleep || type == kIOPMAssertionTypeNoDisplaySleep {
-                    if name.contains("useractivity") { continue }
-                    return true
-                }
+                // Ignore the system's own short "user is active" pulses.
+                return (type == kIOPMAssertionTypePreventUserIdleDisplaySleep || type == kIOPMAssertionTypeNoDisplaySleep)
+                    && !name.contains("useractivity")
             }
+            guard holds else { continue }
+            let app = NSRunningApplication(processIdentifier: pid.int32Value)
+            holders.append(app?.bundleIdentifier ?? app?.localizedName ?? "pid:\(pid)")
         }
-        return false
+        return holders
+    }
+
+    /// True when the frontmost app has a normal-layer window covering a whole screen. nil when unknown.
+    static func frontmostFullscreen() -> Bool? {
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        else { return nil }
+        let screens = NSScreen.screens.map(\.frame.size)
+        return windows.contains { w in
+            guard (w[kCGWindowOwnerPID as String] as? pid_t) == pid, (w[kCGWindowLayer as String] as? Int) == 0,
+                  let b = w[kCGWindowBounds as String] as? [String: CGFloat], let width = b["Width"], let height = b["Height"]
+            else { return false }
+            return screens.contains { $0.width == width && $0.height == height }
+        }
     }
 }
