@@ -1,0 +1,8 @@
+[
+  { "id": "com.hnc.Discord", "label": "Discord" },
+  { "id": "com.valvesoftware.steam", "label": "Steam" },
+  { "id": "com.spotify.client", "label": "Spotify" },
+  { "id": "net.whatsapp.WhatsApp", "label": "WhatsApp" },
+  { "id": "ru.keepcoder.Telegram", "label": "Telegram" },
+  { "id": "com.mojang.minecraftlauncher", "label": "Minecraft launcher" }
+]

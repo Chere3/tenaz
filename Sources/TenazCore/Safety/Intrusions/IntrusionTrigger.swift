@@ -8,6 +8,8 @@ public enum IntrusionTrigger: String, Codable, CaseIterable, Sendable {
     case appSwitch
     /// An unlock while Tena is fading (`FadingCheck`): a 5-card batch, once a day.
     case fading
+    /// A fun app is frontmost after the Contract's deadline (`FunAppSpeedBump`): always a sticker.
+    case funAppSpeedBump
     /// Started by hand (Settings "Try it now").
     case manual
     /// `--tenaz-smoke` automation.

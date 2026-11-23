@@ -23,6 +23,13 @@ final class IntrusionCoordinator {
     static let overlayRetryTriggerKey = "overlayRetryTrigger"
     /// The learning day the "Tena is fading" batch last reached the screen (once a day).
     static let fadingShownDayKey = "fadingShownDay"
+    /// When the fun-app speed bump last reached the screen (`FunAppSpeedBump`, at most every 10 min).
+    static let speedBumpShownAtKey = "funAppSpeedBumpShownAt"
+    /// The bundled `Content/funapps.json` bundle ids.
+    static let funApps: Set<String> = {
+        let url = Bundle.main.resourceURL?.appending(path: "Content/funapps.json")
+        return (url.flatMap { try? FunAppList.load(from: $0) } ?? FunAppList()).bundleIds
+    }()
 
     let env: AppEnvironment
     let probes = SignalProbes()
@@ -49,6 +56,8 @@ final class IntrusionCoordinator {
     @ObservationIgnored private var started = false
     /// The idle timer has already tried the owed retry once (ordinary triggers keep carrying it).
     @ObservationIgnored private var retryTimerTried = false
+    /// The idle timer's last speed-bump request, so a deferred one (cap, gap) is not re-logged every 30 s.
+    @ObservationIgnored private var speedBumpTickAt: Date?
 
     init(env: AppEnvironment) {
         self.env = env
@@ -146,7 +155,22 @@ final class IntrusionCoordinator {
         }
         // Exam Mode hides every other app it sees, which would read as app switches.
         guard !examInProgress else { return }
-        if tracker.activated(bundleId, at: Date()) == .appSwitch { request(.overlay, trigger: .appSwitch) }
+        let isSwitch = tracker.activated(bundleId, at: Date()) == .appSwitch
+        if speedBumpDue(frontmost: bundleId) {
+            request(.overlay, trigger: .funAppSpeedBump)
+        } else if isSwitch {
+            request(.overlay, trigger: .appSwitch)
+        }
+    }
+
+    /// The Contract's fun-app speed bump is due over this frontmost app (the pipeline still decides).
+    private func speedBumpDue(frontmost bundleId: String?, now: Date = Date()) -> Bool {
+        guard let g = env.gamification,
+              (try? g.contract().isActive(.funAppSpeedBump, at: Int64(now.timeIntervalSince1970 * 1000))) == true
+        else { return false }
+        let done = (try? g.state().today.qualified) ?? true
+        return FunAppSpeedBump.isDue(ruleActive: true, now: now, minimumDone: done, frontmostBundleId: bundleId,
+                                     funApps: Self.funApps, lastShown: IntrusionSettings.date(UserDefaults.standard, Self.speedBumpShownAtKey))
     }
 
     /// Nothing appears over a running Exam Mode attempt (same level, its own Esc monitor).
@@ -156,6 +180,15 @@ final class IntrusionCoordinator {
         if overlayRetryOwed(), !retryTimerTried, !Self.screenLocked() {
             retryTimerTried = true
             request(.overlay, trigger: retryTrigger)
+            return
+        }
+        // Staying in a fun app brings the speed bump back every 10 min without an app switch.
+        let now = Date()
+        if !examInProgress, !Self.screenLocked(), visible == nil, pendingTask == nil,
+           speedBumpTickAt.map({ now.timeIntervalSince($0) >= FunAppSpeedBump.everyMinutes * 60 }) ?? true,
+           speedBumpDue(frontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier, now: now) {
+            speedBumpTickAt = now
+            request(.overlay, trigger: .funAppSpeedBump)
             return
         }
         let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
@@ -321,6 +354,7 @@ final class IntrusionCoordinator {
         if smokeName == nil { clearOverlayRetry() }
         log(.overlay, trigger: trigger, verdict: .show(mode), outcome: .shown, mode: mode)
         if trigger == .fading { UserDefaults.standard.set(DayBoundary.day(for: now), forKey: Self.fadingShownDayKey) }
+        if trigger == .funAppSpeedBump { UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.speedBumpShownAtKey) }
         afterShow()
     }
 
@@ -425,7 +459,8 @@ final class IntrusionCoordinator {
             if smokeName == nil, case let .overlay(model, trigger, shownAt) = current {
                 let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
                 let away = OverlayRetry.walkedAway(idleSeconds: idle, onScreenSeconds: now.timeIntervalSince(shownAt))
-                if away || model.timedOut() { scheduleOverlayRetry(trigger: trigger, now: now) }
+                // The speed bump comes back by itself every 10 min (still a sticker), so it owes no poster retry.
+                if away || model.timedOut(), trigger != .funAppSpeedBump { scheduleOverlayRetry(trigger: trigger, now: now) }
             }
         case .completed where current.surface == .gate:
             d.removeObject(forKey: Self.pendingGateKey)

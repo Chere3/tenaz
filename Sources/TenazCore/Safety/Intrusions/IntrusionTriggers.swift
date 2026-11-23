@@ -15,7 +15,8 @@ public struct IntrusionTriggers: Codable, Equatable, Sendable {
         case .unlock, .fading: unlock
         case .idleReturn: idleReturn
         case .appSwitch: appSwitch
-        case .manual, .smoke: true
+        // Governed by its Contract rule, not by a trigger toggle.
+        case .funAppSpeedBump, .manual, .smoke: true
         }
     }
 }

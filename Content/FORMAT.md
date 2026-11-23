@@ -131,3 +131,7 @@ Tena's growth gates as tunable data (`StageConfig`, PLAN F8). `mastered` defines
 | `stage`, `group` | two-stage routing: a `router` section, then exactly one of the `lower` / `upper` sections with the same `group` (upper when ≥ `routeUpperAt`, default 0.6, of the router is right) |
 | `optional` | skipped unless the attempt asks for optional sections (monthly Grammar & Vocabulary) |
 | `fallback` | `transcript` (show listening text when there is no audio) or `typed` (type speaking answers when there is no mic) |
+
+## Fun apps: `Content/funapps.json`
+
+`[{"id": "com.hnc.Discord", "label": "Discord"}]`: the bundle ids the Contract's fun-app speed bump watches (`FunAppSpeedBump`). Browsers are not fun apps.
