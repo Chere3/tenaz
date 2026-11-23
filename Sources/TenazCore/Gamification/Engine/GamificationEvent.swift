@@ -11,6 +11,8 @@ public enum GamificationEvent: Equatable, Sendable {
     /// (-10 under Response cost); otherwise it is `timeoutIdle` and free.
     case gateTimedOut(abandoned: Bool)
     case overlaySkipped
+    /// The overlay hit its 90 s watchdog with no answer given: a miss, -3 under Response cost.
+    case overlayTimedOut
     /// "I'm in a meeting" / "Joining a call" with no live meeting signal and no calendar event within
     /// ±10 min (`MeetingClaim`). -3 under Response cost from the first one; no free daily allowance.
     case meetingClaimUncorroborated

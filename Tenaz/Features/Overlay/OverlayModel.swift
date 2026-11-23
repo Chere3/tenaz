@@ -22,6 +22,10 @@ final class OverlayModel {
     var onFinish: (IntrusionOutcome) -> Void = { _ in }
     /// Penalties charged by this surface, refunded if a meeting closes it.
     private(set) var appliedPenaltyIds: [Int64] = []
+    /// Vitality the last skip actually cost (0 when waived or Response cost is off), for `hatch_event`.
+    private(set) var skipCharged = 0
+    /// Any answer given in this batch: a watchdog close then is not an ignored overlay.
+    private(set) var answeredAny = false
 
     private var session: ReviewSession
     private let reviewStore: ReviewStore?
@@ -82,11 +86,23 @@ final class OverlayModel {
         advanceTask?.cancel()
         switch action {
         case .skip:
-            if let fx = try? gamification?.handle(.overlaySkipped), let id = fx.penalty?.eventId { appliedPenaltyIds.append(id) }
+            if let fx = try? gamification?.handle(.overlaySkipped), let penalty = fx.penalty {
+                if let id = penalty.eventId { appliedPenaltyIds.append(id) }
+                skipCharged = -penalty.vitality
+            }
             onFinish(.skipped)
         case .snooze: onFinish(.snoozed)
         case .meeting: onFinish(.deferredMeeting)
         }
+    }
+
+    /// The 90 s watchdog closed the batch. With no answer given it was ignored: a miss, priced
+    /// under Response cost and the daily caps. Returns whether it was ignored.
+    func timedOut() -> Bool {
+        advanceTask?.cancel()
+        guard !answeredAny else { return false }
+        if let fx = try? gamification?.handle(.overlayTimedOut), let id = fx.penalty?.eventId { appliedPenaltyIds.append(id) }
+        return true
     }
 
     /// A meeting started while the overlay was up: give back anything this batch charged.
@@ -98,6 +114,7 @@ final class OverlayModel {
     private func grade(_ answer: ReviewAnswer, given: String, item: SessionItem, mode: InputMode, now: Date) {
         let ms = Int(now.timeIntervalSince(questionShownAt) * 1000)
         guard let outcome = try? session.submit(answer, durationMs: ms, inputMode: mode, at: now) else { return }
+        answeredAny = true
         try? reviewStore?.record(outcome)
         let correct = outcome.rating != .again
         let fx = try? gamification?.handle(.reviewAnswered(AnsweredReview(

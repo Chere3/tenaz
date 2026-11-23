@@ -18,6 +18,9 @@ final class IntrusionCoordinator {
     static let lastUnlockKey = "lastUnlockAt"
     /// The gate prompt shown but not yet completed or skipped: the next gate shows it again.
     static let pendingGateKey = "gatePendingPromptId"
+    /// An overlay that timed out ignored comes back once at this time, as a poster (`OverlayRetry`).
+    static let overlayRetryAtKey = "overlayRetryAt"
+    static let overlayRetryTriggerKey = "overlayRetryTrigger"
 
     let env: AppEnvironment
     let probes = SignalProbes()
@@ -42,6 +45,8 @@ final class IntrusionCoordinator {
     @ObservationIgnored private var lockedSince: Date?
     @ObservationIgnored private var smokeName: String?
     @ObservationIgnored private var started = false
+    /// The idle timer has already tried the owed retry once (ordinary triggers keep carrying it).
+    @ObservationIgnored private var retryTimerTried = false
 
     init(env: AppEnvironment) {
         self.env = env
@@ -134,8 +139,36 @@ final class IntrusionCoordinator {
     private var examInProgress: Bool { ExamCenter.shared.isExamModeShowing }
 
     private func idleTick() {
+        if overlayRetryOwed(), !retryTimerTried, !Self.screenLocked() {
+            retryTimerTried = true
+            request(.overlay, trigger: retryTrigger)
+            return
+        }
         let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
         if tracker.idle(seconds: idle) == .idleReturn { request(.overlay, trigger: .idleReturn) }
+    }
+
+    /// A timed-out batch is owed from its due time until an overlay actually reaches the screen; any
+    /// overlay request in that window is the retry (poster). The idle timer tries it once by itself.
+    private func overlayRetryOwed(now: Date = Date()) -> Bool {
+        guard let due = IntrusionSettings.date(UserDefaults.standard, Self.overlayRetryAtKey) else { return false }
+        return now >= due
+    }
+
+    private var retryTrigger: IntrusionTrigger {
+        UserDefaults.standard.string(forKey: Self.overlayRetryTriggerKey).flatMap(IntrusionTrigger.init(rawValue:)) ?? .idleReturn
+    }
+
+    private func scheduleOverlayRetry(trigger: IntrusionTrigger, now: Date) {
+        let due = OverlayRetry.due(timedOutAt: now, gapMinutes: settings.overlayGapMinutes)
+        UserDefaults.standard.set(due.timeIntervalSince1970, forKey: Self.overlayRetryAtKey)
+        UserDefaults.standard.set(trigger.rawValue, forKey: Self.overlayRetryTriggerKey)
+        retryTimerTried = false
+    }
+
+    private func clearOverlayRetry() {
+        UserDefaults.standard.removeObject(forKey: Self.overlayRetryAtKey)
+        UserDefaults.standard.removeObject(forKey: Self.overlayRetryTriggerKey)
     }
 
     static func screenLocked() -> Bool {
@@ -145,7 +178,7 @@ final class IntrusionCoordinator {
 
     // MARK: Decision pipeline
 
-    func makeRequest(_ surface: IntrusionSurface, trigger: IntrusionTrigger, now: Date = Date()) -> IntrusionRequest {
+    func makeRequest(_ surface: IntrusionSurface, trigger: IntrusionTrigger, retry: Bool = false, now: Date = Date()) -> IntrusionRequest {
         let d = UserDefaults.standard
         settings = IntrusionSettings(defaults: d)
         killState = KillSwitch.read(d)
@@ -156,13 +189,14 @@ final class IntrusionCoordinator {
             meetingUntil: IntrusionSettings.date(d, IntrusionSettings.Keys.meetingUntil),
             snoozedUntil: IntrusionSettings.date(d, Self.snoozedUntilKey),
             signals: probes.read(), callOrChatFrontmost: SignalProbes.callOrChatFrontmost,
-            history: (try? store?.history(surface, now: now)) ?? IntrusionHistory())
+            history: (try? store?.history(surface, now: now)) ?? IntrusionHistory(), retry: retry)
     }
 
     /// One trigger, start to finish.
     func request(_ surface: IntrusionSurface, trigger: IntrusionTrigger) {
         guard visible == nil, pendingTask == nil else { return }
-        let r = makeRequest(surface, trigger: trigger)
+        let retry = surface == .overlay && overlayRetryOwed()
+        let r = makeRequest(surface, trigger: trigger, retry: retry)
         let verdict = IntrusionDecider.decide(r)
         lastDecision = "\(verdict.decision)\(verdict.reason.map { ": \($0)" } ?? "")"
         guard case let .show(mode) = verdict else {
@@ -177,12 +211,12 @@ final class IntrusionCoordinator {
         }
         switch surface {
         case .gate: showGate(trigger: trigger)
-        case .overlay: preannounce(mode: mode, trigger: trigger)
+        case .overlay: preannounce(mode: mode, trigger: trigger, retry: retry)
         }
     }
 
     /// 20 s warning (toast), then wait for a 2 s pause in typing, then re-check and show (F1, R5).
-    private func preannounce(mode: OverlayMode, trigger: IntrusionTrigger) {
+    private func preannounce(mode: OverlayMode, trigger: IntrusionTrigger, retry: Bool) {
         let deadline = Date().addingTimeInterval(20)
         toastPresenter.onForcedClose = nil
         toastPresenter.show(.toast, maxOnScreen: SurfaceWatchdog.preannounce + .seconds(1)) {
@@ -205,7 +239,7 @@ final class IntrusionCoordinator {
                 self.log(.overlay, trigger: trigger, verdict: .deferred("exam in progress"), outcome: .deferred, mode: nil)
                 return
             }
-            let again = IntrusionDecider.decide(self.makeRequest(.overlay, trigger: trigger))
+            let again = IntrusionDecider.decide(self.makeRequest(.overlay, trigger: trigger, retry: retry))
             guard case let .show(finalMode) = again else {
                 self.log(.overlay, trigger: trigger, verdict: again, outcome: .deferred, mode: nil)
                 return
@@ -270,6 +304,7 @@ final class IntrusionCoordinator {
             }
             .environment(env)
         }
+        if smokeName == nil { clearOverlayRetry() }
         log(.overlay, trigger: trigger, verdict: .show(mode), outcome: .shown, mode: mode)
         afterShow()
     }
@@ -364,8 +399,19 @@ final class IntrusionCoordinator {
         case .deferredMeeting:
             meetingClaim(joiningCall: current.surface == .gate, now: now)
         case .skipped:
-            try? store?.logHatch(current.surface == .gate ? .emergencySkip : .overlaySkip, at: now)
+            if case let .overlay(model, _, _) = current {
+                try? store?.logHatch(.overlaySkip, cost: model.skipCharged, at: now)
+            } else {
+                try? store?.logHatch(.emergencySkip, at: now)
+            }
             if current.surface == .gate { d.removeObject(forKey: Self.pendingGateKey) }
+        case .timeout:
+            // Ignored until the watchdog closed it: a miss (priced under Response cost), back in ~10 min as a poster.
+            if smokeName == nil, case let .overlay(model, trigger, shownAt) = current {
+                let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+                let away = OverlayRetry.walkedAway(idleSeconds: idle, onScreenSeconds: now.timeIntervalSince(shownAt))
+                if away || model.timedOut() { scheduleOverlayRetry(trigger: trigger, now: now) }
+            }
         case .completed where current.surface == .gate:
             d.removeObject(forKey: Self.pendingGateKey)
             // The accepted paragraph was queued for Claude: grade it now on the app's one queue.

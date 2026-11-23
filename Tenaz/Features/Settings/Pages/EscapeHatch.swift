@@ -28,7 +28,7 @@ struct EscapeHatch: Identifiable {
         EscapeHatch(id: "auto", symbol: "video.slash.fill", title: "Meetings close it for you", keys: [],
                     what: "Mic, camera, a presentation or a calendar event closes any overlay or gate within 1 second, free."),
         EscapeHatch(id: "watchdog", symbol: "timer", title: "Time limits", keys: [],
-                    what: "Words close after 90 seconds and the gate after 5 minutes, no matter what."),
+                    what: "Words close after 90 seconds and the gate after 5 minutes, no matter what. Ignored words count as a miss and come back later."),
         EscapeHatch(id: "quit", symbol: "xmark.octagon.fill", title: "Force Quit", keys: ["⌘", "⌥", "Esc"],
                     what: "Always works. Tenaz never restarts itself and never touches the login screen."),
     ] }

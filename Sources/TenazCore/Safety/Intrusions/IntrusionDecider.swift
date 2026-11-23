@@ -28,7 +28,7 @@ public enum IntrusionDecider {
             if let last = r.history.last, now.timeIntervalSince(last) < Double(r.settings.overlayGapMinutes) * 60 {
                 return .deferred("too soon after the last batch")
             }
-            return .show(r.callOrChatFrontmost ? .sticker : r.settings.overlayMode)
+            return .show(r.callOrChatFrontmost ? .sticker : (r.retry ? .poster : r.settings.overlayMode))
         case .gate:
             if r.callOrChatFrontmost { return .deferred("call or chat app in front") }
             if r.history.count(onDayOf: now, calendar: calendar) >= IntrusionSettings.gatesPerDay { return .deferred("3 gates today") }

@@ -134,6 +134,8 @@ extension GamificationEngine {
             if abandoned { try charge(.gateTimeoutAbandoned) }
         case .overlaySkipped:
             try charge(.overlaySkip, escaped: true)
+        case .overlayTimedOut:
+            try charge(.overlayTimeout)
         case .meetingClaimUncorroborated:
             stat.meetingClaims += 1
             try charge(.meetingClaimUncorroborated, escaped: true)
@@ -307,6 +309,7 @@ extension GamificationEngine {
         case .gateSkipped: "gate.skipped"
         case .gateTimedOut: "gate.timeout"
         case .overlaySkipped: "overlay.skipped"
+        case .overlayTimedOut: "overlay.timeout"
         case .meetingClaimUncorroborated: "hatch.meetingClaim"
         case .penaltyRefunded: "penalty.refunded"
         case .intrusionsPaused: "hatch.paused"

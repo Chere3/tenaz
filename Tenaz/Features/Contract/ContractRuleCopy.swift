@@ -30,7 +30,7 @@ extension PenaltyRuleKind {
 
     var costLine: String {
         switch self {
-        case .responseCost: "Word skip −3 · Gate skip −20 · Missed day −10 and −20 Scales"
+        case .responseCost: "Word skip or ignored −3 · Gate skip −20 · Missed day −10 and −20 Scales"
         case .repairTask: "About 5 minutes"
         case .forgottenWordReturns: "No cost"
         case .strictGate: "A 10-second wait"
