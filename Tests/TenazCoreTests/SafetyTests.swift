@@ -76,6 +76,11 @@ struct SafetyTests {
         #expect(VideoPlayback.isPlaying(holders: ["org.videolan.vlc"], frontmost: "company.thebrowser.dia", frontmostFullscreen: false) == false)
     }
 
+    @Test func callAppHoldingAssertionDefersEvenInBackground() {
+        #expect(VideoPlayback.isPlaying(holders: ["us.zoom.xos"], frontmost: "com.apple.Safari", frontmostFullscreen: false) == true)
+        #expect(VideoPlayback.isPlaying(holders: ["com.microsoft.teams2.helper"], frontmost: "company.thebrowser.dia", frontmostFullscreen: nil) == true)
+    }
+
     @Test func fullscreenFrontWithAnyAssertionIsVideo() {
         #expect(VideoPlayback.isPlaying(holders: ["com.apple.WebKit.GPU"], frontmost: "com.apple.Safari", frontmostFullscreen: true) == true)
     }
