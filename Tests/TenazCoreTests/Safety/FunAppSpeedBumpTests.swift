@@ -57,6 +57,7 @@ struct FunAppSpeedBumpTests {
         let url = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../Content/funapps.json").standardized
         let list = try FunAppList.load(from: url)
         #expect(list.bundleIds.contains("com.hnc.Discord"))
-        #expect(list.apps.count == 6)
+        #expect(list.bundleIds.contains("dev.vencord.vesktop"))
+        #expect(list.apps.count == 7)
     }
 }

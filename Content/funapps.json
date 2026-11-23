@@ -1,5 +1,6 @@
 [
   { "id": "com.hnc.Discord", "label": "Discord" },
+  { "id": "dev.vencord.vesktop", "label": "Vesktop" },
   { "id": "com.valvesoftware.steam", "label": "Steam" },
   { "id": "com.spotify.client", "label": "Spotify" },
   { "id": "net.whatsapp.WhatsApp", "label": "WhatsApp" },

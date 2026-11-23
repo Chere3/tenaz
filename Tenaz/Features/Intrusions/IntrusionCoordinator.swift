@@ -132,7 +132,10 @@ final class IntrusionCoordinator {
         settings = IntrusionSettings(defaults: defaults)
         if settings.overlaysEnabled, fadingDue(now: now) {
             request(.overlay, trigger: .fading)
-        } else if qualifies, settings.gateEnabled {
+            // The pipeline deferred or denied the batch (nothing visible, nothing pending): take the normal unlock path.
+            if visible != nil || pendingTask != nil { return }
+        }
+        if qualifies, settings.gateEnabled {
             request(.gate, trigger: .unlock)
         } else {
             request(.overlay, trigger: .unlock)
