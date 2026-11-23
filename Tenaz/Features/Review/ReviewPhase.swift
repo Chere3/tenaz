@@ -1,4 +1,5 @@
 import Foundation
+import TenazCore
 
 /// Where the review screen is.
 enum ReviewPhase: Equatable {
@@ -7,6 +8,9 @@ enum ReviewPhase: Equatable {
     case empty(message: String)
     case question(ReviewCardModel)
     case feedback(ReviewCardModel, ReviewFeedback)
+    /// A bonus exercise from the bank between cards (`placed` = chunk indices tapped so far).
+    case bonus(BonusExercise, placed: [Int])
+    case bonusFeedback(BonusExercise, BonusResult)
     /// Natural stopping point after the daily words: keep going or stop.
     case checkpoint
     /// Only learning-step cards are left and none is due yet.
@@ -27,5 +31,17 @@ extension ReviewPhase {
         if case let .feedback(_, feedback) = self {
             feedback
         } else { nil }
+    }
+
+    /// The bonus exercise on screen (question or feedback).
+    var bonus: BonusExercise? {
+        switch self {
+        case let .bonus(exercise, _), let .bonusFeedback(exercise, _): exercise
+        default: nil
+        }
+    }
+
+    var bonusResult: BonusResult? {
+        if case let .bonusFeedback(_, result) = self { result } else { nil }
     }
 }

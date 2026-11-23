@@ -49,7 +49,7 @@ struct GapSentence: View {
 }
 
 /// Left-aligned flow of equal-height runs (words of one font), wrapping at the proposed width.
-private struct WordFlow: Layout {
+struct WordFlow: Layout {
     var spacing: CGFloat
     var lineSpacing: CGFloat
 

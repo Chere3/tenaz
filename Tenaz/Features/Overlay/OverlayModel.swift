@@ -3,7 +3,8 @@ import Observation
 import TenazCore
 
 /// One batch of up to 3 words on the overlay (F1): grade each answer, save it, award XP, show the
-/// reward or the penalty, and end with an outcome. No UI and no window code here.
+/// reward or the penalty, and end with an outcome. No UI and no window code here. One slot may be a
+/// bonus exercise from the bank instead of a card (never slot 0): graded locally, no FSRS, no XP.
 @Observable
 final class OverlayModel {
     let mode: OverlayMode
@@ -26,6 +27,14 @@ final class OverlayModel {
     private(set) var skipCharged = 0
     /// Any answer given in this batch: a watchdog close then is not an ignored overlay.
     private(set) var answeredAny = false
+    let bonus: BonusExercise?
+    /// The slot (0-based, among `total`) the bonus takes.
+    let bonusSlot: Int?
+    /// Order bonus: chunk indices tapped so far.
+    private(set) var placed: [Int] = []
+    /// The bonus slot reached the screen (the coordinator logs the exposure).
+    var onBonusShown: (BonusExercise) -> Void = { _ in }
+    private let speaker: ExamSpeaking?
 
     private var session: ReviewSession
     private let reviewStore: ReviewStore?
@@ -36,8 +45,13 @@ final class OverlayModel {
     private var advanceTask: Task<Void, Never>?
 
     init(items: [SessionItem], mode: OverlayMode, reviewStore: ReviewStore?, gamification: GamificationEngine?,
-         skipCost: Int, snoozesLeft: Int, shownAt: Date = Date()) {
+         skipCost: Int, snoozesLeft: Int, shownAt: Date = Date(), bonus: BonusExercise? = nil, bonusSlot: Int? = nil,
+         speaker: ExamSpeaking? = nil) {
         self.items = items
+        let slot = bonus == nil || items.isEmpty ? nil : min(max(1, bonusSlot ?? items.count), items.count)
+        self.bonus = slot == nil ? nil : bonus
+        self.bonusSlot = slot
+        self.speaker = speaker
         self.mode = mode
         self.reviewStore = reviewStore
         self.gamification = gamification
@@ -50,8 +64,15 @@ final class OverlayModel {
         _ = session.next(now: shownAt)
     }
 
-    var current: SessionItem? { items.indices.contains(index) ? items[index] : nil }
-    var total: Int { items.count }
+    var total: Int { items.count + (bonus == nil ? 0 : 1) }
+    var isBonusSlot: Bool { bonusSlot == index }
+    var currentBonus: BonusExercise? { isBonusSlot ? bonus : nil }
+
+    var current: SessionItem? {
+        guard !isBonusSlot else { return nil }
+        let card = index - (bonusSlot.map { index > $0 ? 1 : 0 } ?? 0)
+        return items.indices.contains(card) ? items[card] : nil
+    }
 
     /// Typing in the first 600 ms is discarded (keys meant for another app).
     func textChanged(_ new: String, now: Date = Date()) {
@@ -65,6 +86,11 @@ final class OverlayModel {
         switch phase {
         case .wrong: advance()
         case .asking:
+            if let bonus = currentBonus {
+                guard inputGuard.acceptsSubmit(at: now), bonus.kind == .order, placed.count == bonus.chunks.count else { return }
+                let built = placed.map { bonus.chunks[$0] }
+                return gradeBonus(bonus, correct: bonus.isCorrect(order: built), given: built.joined(separator: " "))
+            }
             guard inputGuard.acceptsSubmit(at: now), let item = current, item.prompt.type != .recognition else { return }
             let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !typed.isEmpty else { return }
@@ -75,6 +101,10 @@ final class OverlayModel {
 
     /// 1-4 or a click on a recognition option.
     func choose(_ option: Int, now: Date = Date()) {
+        if let bonus = currentBonus {
+            guard phase == .asking, inputGuard.acceptsSubmit(at: now), bonus.isChoice, bonus.options.indices.contains(option) else { return }
+            return gradeBonus(bonus, correct: bonus.isCorrect(choice: option), given: bonus.options[option])
+        }
         guard phase == .asking, inputGuard.acceptsSubmit(at: now), let item = current, item.prompt.type == .recognition,
               item.prompt.options.indices.contains(option) else { return }
         grade(.choice(option), given: item.prompt.options[option], item: item, mode: .choice, now: now)
@@ -82,8 +112,41 @@ final class OverlayModel {
 
     func toggleHint() { if phase == .asking { showHint.toggle() } }
 
+    /// Order bonus: add a chunk, or take the last one back.
+    func place(_ chunk: Int, now: Date = Date()) {
+        guard phase == .asking, inputGuard.acceptsSubmit(at: now), let bonus = currentBonus, bonus.kind == .order,
+              bonus.chunks.indices.contains(chunk), !placed.contains(chunk) else { return }
+        placed.append(chunk)
+    }
+
+    func unplace() {
+        guard phase == .asking, currentBonus != nil, !placed.isEmpty else { return }
+        placed.removeLast()
+    }
+
+    /// Listening bonus: plays only when asked (an overlay never makes sound on its own).
+    func play() {
+        guard let bonus = currentBonus, bonus.kind == .listen, let speaker else { return }
+        let lines = bonus.speech
+        Task { @MainActor in _ = await speaker.speak(lines) }
+    }
+
+    private func gradeBonus(_ bonus: BonusExercise, correct: Bool, given: String) {
+        speaker?.stop()
+        answeredAny = true
+        if correct {
+            correctCount += 1
+            phase = .correct(xp: 0)
+            scheduleAdvance(after: .milliseconds(850))
+        } else {
+            phase = .wrong(expected: bonus.answerText, given: given)
+            scheduleAdvance(after: .seconds(4))
+        }
+    }
+
     func escape(_ action: OverlayEscape) {
         advanceTask?.cancel()
+        speaker?.stop()
         switch action {
         case .skip:
             if let fx = try? gamification?.handle(.overlaySkipped), let penalty = fx.penalty {
@@ -100,6 +163,7 @@ final class OverlayModel {
     /// under Response cost and the daily caps. Returns whether it was ignored.
     func timedOut() -> Bool {
         advanceTask?.cancel()
+        speaker?.stop()
         guard !answeredAny else { return false }
         if let fx = try? gamification?.handle(.overlayTimedOut), let id = fx.penalty?.eventId { appliedPenaltyIds.append(id) }
         return true
@@ -146,13 +210,15 @@ final class OverlayModel {
         advanceTask?.cancel()
         text = ""
         showHint = false
-        if index + 1 < items.count {
+        placed = []
+        speaker?.stop()
+        if index + 1 < total {
             index += 1
-            _ = session.next(now: Date())
+            if let bonus = currentBonus { onBonusShown(bonus) } else { _ = session.next(now: Date()) }
             questionShownAt = Date()
             phase = .asking
         } else {
-            phase = .done(correct: correctCount, total: items.count, xp: xpTotal)
+            phase = .done(correct: correctCount, total: total, xp: xpTotal)
             advanceTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(1400))
                 guard !Task.isCancelled, let self else { return }
@@ -162,9 +228,10 @@ final class OverlayModel {
     }
 
     /// A finished state for snapshots.
-    func preview(_ phase: OverlayPhase, text: String = "", index: Int = 0) {
+    func preview(_ phase: OverlayPhase, text: String = "", index: Int = 0, placed: [Int] = []) {
         self.phase = phase
         self.text = text
-        self.index = min(index, max(0, items.count - 1))
+        self.index = min(index, max(0, total - 1))
+        self.placed = placed
     }
 }

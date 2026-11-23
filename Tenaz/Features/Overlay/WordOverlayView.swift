@@ -25,6 +25,19 @@ struct WordOverlayView: View {
                 Spacer(minLength: 0)
                 OverlayDoneStamp(correct: correct, total: total, xp: xp)
                 Spacer(minLength: 0)
+            } else if let bonus = model.currentBonus {
+                if isWrong { Spacer().frame(height: Tokens.Space.xxl) } else { Spacer(minLength: Tokens.Space.m) }
+                if !isWrong {
+                    OverlayBonusPrompt(model: model, bonus: bonus)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.trailing, Self.tenaColumn / 2)
+                        .id(model.index)
+                        .transition(reduceMotion ? .opacity : .scale(scale: 1.08).combined(with: .opacity))
+                }
+                Spacer(minLength: Tokens.Space.m)
+                OverlayBonusAnswer(model: model, bonus: bonus)
+                    .frame(maxWidth: 640, alignment: .leading)
+                Spacer(minLength: Tokens.Space.l)
             } else if let item = model.current {
                 if isWrong { Spacer().frame(height: Tokens.Space.xxl) } else { Spacer(minLength: Tokens.Space.m) }
                 VStack(alignment: .leading, spacing: Tokens.Space.xxs) {

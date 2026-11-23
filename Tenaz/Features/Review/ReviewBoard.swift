@@ -12,8 +12,9 @@ struct ReviewBoard: View {
 
     private var flood: Flood? {
         switch state.phase {
-        case .loading, .question: .turn
+        case .loading, .question, .bonus: .turn
         case let .feedback(_, feedback): feedback.correct ? .good : .fix
+        case let .bonusFeedback(_, result): result.correct ? .good : .fix
         case .checkpoint, .done: .good
         case .waiting, .empty: nil
         }
@@ -21,7 +22,7 @@ struct ReviewBoard: View {
 
     private var showsHeader: Bool {
         switch state.phase {
-        case .question, .feedback, .waiting, .checkpoint: true
+        case .question, .feedback, .waiting, .checkpoint, .bonus, .bonusFeedback: true
         default: false
         }
     }
@@ -30,7 +31,7 @@ struct ReviewBoard: View {
     private var headerEscape: Bool {
         switch state.phase {
         case let .question(card): card.isChoice
-        case .feedback: true
+        case .feedback, .bonus, .bonusFeedback: true
         default: false
         }
     }
@@ -39,11 +40,12 @@ struct ReviewBoard: View {
     private var tena: (mood: TenaMood, rays: Bool)? {
         switch state.phase {
         case let .feedback(_, feedback): feedback.correct ? (.ecstatic, true) : (.happy, false)
+        case let .bonusFeedback(_, result): result.correct ? (.ecstatic, true) : (.happy, false)
         case .checkpoint: (.proud, true)
         case .waiting: (.neutral, false)
         case .empty: (.happy, false)
         case let .done(summary): (summary.mood, summary.answered > 0)
-        case .loading, .question: nil
+        case .loading, .question, .bonus: nil
         }
     }
 
@@ -56,7 +58,8 @@ struct ReviewBoard: View {
         VStack(alignment: .leading, spacing: 0) {
             if showsHeader {
                 ReviewHeader(progress: state.progress, stop: actions.stop, stopsWithEscape: headerEscape,
-                             showsStop: state.phase.card != nil, showsScore: state.phase.feedback != nil)
+                             showsStop: state.phase.card != nil || state.phase.bonus != nil,
+                             showsScore: state.phase.feedback != nil || state.phase.bonusResult != nil)
             }
             Group {
                 if let card = state.phase.card {
@@ -68,6 +71,15 @@ struct ReviewBoard: View {
                         }
                     }
                     .id(card.id)
+                } else if let bonus = state.phase.bonus {
+                    Group {
+                        if let result = state.phase.bonusResult {
+                            ReviewBonusFeedback(bonus: bonus, result: result, next: actions.next)
+                        } else if case let .bonus(_, placed) = state.phase {
+                            ReviewBonusQuestion(bonus: bonus, placed: placed, actions: actions)
+                        }
+                    }
+                    .id(bonus.id)
                 } else {
                     switch state.phase {
                     case .loading:
@@ -75,7 +87,7 @@ struct ReviewBoard: View {
                             .frame(maxWidth: .infinity)
                     case let .empty(message):
                         ReviewPause(hero: "Nothing to review", line: message, primaryTitle: "Back to Today", primary: actions.home)
-                    case .question, .feedback:
+                    case .question, .feedback, .bonus, .bonusFeedback:
                         EmptyView()
                     case .checkpoint:
                         ReviewPause(hero: "\(state.progress.correctToday)", heroFont: Typography.numberHero,

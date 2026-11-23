@@ -12,4 +12,9 @@ struct ReviewActions {
     var stop: () -> Void = {}
     var write: () -> Void = {}
     var home: () -> Void = {}
+    /// Bonus order exercise: tap chunk n (keys 1-8), or take the last one back (Delete).
+    var place: (Int) -> Void = { _ in }
+    var unplace: () -> Void = {}
+    /// Bonus listening: play the line again.
+    var replay: () -> Void = {}
 }

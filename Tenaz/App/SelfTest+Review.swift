@@ -44,6 +44,14 @@ extension SelfTest {
             case .feedback:
                 now += 1
                 model.next(now: now)
+            case let .bonus(bonus, _):
+                if bonus.isChoice { model.choose(bonus.correctOption ?? 0) } else { model.reveal() }
+                phases.append("bonus \(bonus.kind.rawValue) \(bonus.id) \(model.state.phase.bonusResult?.correct == true ? "right" : "wrong")")
+                now += 1
+                model.next(now: now)
+            case .bonusFeedback:
+                now += 1
+                model.next(now: now)
             }
         }
         if case .done = model.state.phase {} else { model.stop() }

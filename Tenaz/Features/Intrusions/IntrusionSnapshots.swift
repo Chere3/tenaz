@@ -27,9 +27,10 @@ enum IntrusionSnapshots {
         }
     }
 
-    static func overlay(_ env: AppEnvironment, mode: OverlayMode, configure: (OverlayModel) -> Void) -> some View {
-        let model = OverlayModel(items: IntrusionSamples.overlayItems(env.content), mode: mode, reviewStore: nil, gamification: nil,
-                                 skipCost: 0, snoozesLeft: 3)
+    static func overlay(_ env: AppEnvironment, mode: OverlayMode, bonus: BonusExercise? = nil, configure: (OverlayModel) -> Void) -> some View {
+        let items = IntrusionSamples.overlayItems(env.content)
+        let model = OverlayModel(items: bonus == nil ? items : Array(items.prefix(2)), mode: mode, reviewStore: nil, gamification: nil,
+                                 skipCost: 0, snoozesLeft: 3, bonus: bonus, bonusSlot: 1)
         configure(model)
         let f = frame(mode == .poster ? .poster : .sticker)
         let deadline = Date().addingTimeInterval(72)
@@ -83,6 +84,15 @@ enum IntrusionSnapshots {
             "overlay-sticker": SnapshotEntry(view: AnyView(overlay(env, mode: .sticker) { $0.preview(.asking, text: "follow up", index: 2) }), size: screen),
             "overlay-wrong": SnapshotEntry(view: AnyView(overlay(env, mode: .poster) {
                 $0.preview(.wrong(expected: "leverage", given: "levarage"), index: 1)
+            }), size: screen),
+            "overlay-bonus-grammar": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleGrammar) { $0.preview(.asking, index: 1) }), size: screen),
+            "overlay-bonus-order": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleOrder) {
+                $0.preview(.asking, index: 1, placed: [1, 3])
+            }), size: screen),
+            "overlay-bonus-fix": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleFix) { $0.preview(.asking, index: 1) }), size: screen),
+            "overlay-bonus-listen": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleListen) { $0.preview(.asking, index: 1) }), size: screen),
+            "overlay-bonus-wrong": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleGrammar) {
+                $0.preview(.wrong(expected: "you to", given: "that you"), index: 1)
             }), size: screen),
             "settings-intrusions": SnapshotEntry(view: AnyView(settings(env, .intrusions)), size: CGSize(width: 1000, height: 1320)),
             "settings-safety": SnapshotEntry(view: AnyView(settings(env, .safety)), size: CGSize(width: 1000, height: 1640)),

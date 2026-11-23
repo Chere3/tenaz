@@ -7,22 +7,27 @@ struct OverlayVerdict: View {
     var compact = false
     /// The pill's action in the poster (the same advance Return performs).
     var next: (() -> Void)?
+    /// A bonus exercise: no XP, no "back in", and sentences rather than one word.
+    var bonus = false
+    var givenLabel = "You wrote"
 
     var body: some View {
         switch phase {
         case let .correct(xp):
             HStack(spacing: Tokens.Space.s) {
-                Label("Remembered", systemImage: "checkmark.circle.fill")
+                Label(bonus ? "Right" : "Remembered", systemImage: "checkmark.circle.fill")
                     .font(compact ? Typography.display(18) : Typography.displayM)
                     .foregroundStyle(Tokens.ink)
-                Text("+\(xp) XP")
-                    .font(Typography.numeric(compact ? 14 : 22))
-                    .foregroundStyle(Tokens.ink)
+                if !bonus || xp > 0 {
+                    Text("+\(xp) XP")
+                        .font(Typography.numeric(compact ? 14 : 22))
+                        .foregroundStyle(Tokens.ink)
+                }
             }
         case let .wrong(expected, given):
             VStack(alignment: .leading, spacing: compact ? 2 : Tokens.Space.xs) {
                 HStack(spacing: Tokens.Space.s) {
-                    Text("You wrote")
+                    Text(givenLabel)
                         .font(.system(size: compact ? 12 : 18, weight: .semibold, design: .rounded))
                         .foregroundStyle(Tokens.brand)
                     Text(given)
@@ -32,13 +37,15 @@ struct OverlayVerdict: View {
                         .lineLimit(1)
                 }
                 Text(expected)
-                    .font(Typography.display(compact ? 36 : 180))
+                    .font(Typography.display(compact ? 36 : (bonus ? (expected.count > 24 ? 52 : 96) : 180)))
                     .foregroundStyle(Tokens.ink)
-                    .lineLimit(1)
+                    .lineLimit(bonus ? 2 : 1)
                     .minimumScaleFactor(0.3)
-                Label("Back in 1 min", systemImage: "arrow.uturn.backward")
-                    .font(.system(size: compact ? 12 : 18, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Tokens.ink)
+                if !bonus {
+                    Label("Back in 1 min", systemImage: "arrow.uturn.backward")
+                        .font(.system(size: compact ? 12 : 18, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Tokens.ink)
+                }
                 if !compact, let next {
                     Button(action: next) {
                         HStack(spacing: Tokens.Space.s) {

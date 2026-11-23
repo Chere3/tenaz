@@ -1,4 +1,5 @@
 import Foundation
+import TenazCore
 
 /// Fixed review screens for snapshots, built from real bundled entries.
 extension ReviewViewState {
@@ -47,4 +48,36 @@ extension ReviewViewState {
         answered: 14, correct: 12, xp: 156, bestCombo: 8, correctToday: 12, productionsToday: 0, dayQualified: false,
         leveledUp: true, level: 4, mood: .ecstatic, stage: .juvenile, comingBack: 2
     )))
+}
+
+/// Bonus exercises for snapshots, copied from bundled items (and one sample mistake).
+extension BonusExercise {
+    static let sampleGrammar = BonusExercise(
+        id: "grammar-a-004", kind: .grammar, text: "I want ____ join the call at ten.", options: ["that you", "you to", "you", "you will"],
+        correctOption: 1, explanation: "After 'want' we use an object plus 'to' plus the verb.")
+
+    static let sampleOrder = BonusExercise(
+        id: "build-sentence-01", kind: .order, text: "Are you free tomorrow afternoon?", chunks: ["o'clock.", "I think", "three", "I'm free", "after"],
+        answers: ["I think I'm free after three o'clock."])
+
+    static let sampleFix = BonusExercise(
+        id: "ledger:1", kind: .fix, text: "Which one is right?", detail: "depend on, not depend of",
+        options: ["It depends of the budget.", "It depends on the budget."], correctOption: 1, explanation: "depend on, not depend of")
+
+    static let sampleListen = BonusExercise(
+        id: "lr-taskmaster-tm1s-0355fc60-t19", kind: .listen, text: "Is this for pickup or delivery?", detail: "female",
+        options: ["The pizza was delicious, thank you very much.", "I paid with a credit card last time.",
+                  "Please send it to my office at noon.", "I will pick it up."],
+        correctOption: 3, explanation: "Pickup means you collect it yourself.")
+}
+
+extension ReviewViewState {
+    static let bonusGrammar = ReviewViewState(phase: .bonus(.sampleGrammar, placed: []), progress: sampleProgress)
+    static let bonusOrder = ReviewViewState(phase: .bonus(.sampleOrder, placed: [1, 3]), progress: sampleProgress)
+    static let bonusFix = ReviewViewState(phase: .bonus(.sampleFix, placed: []), progress: sampleProgress)
+    static let bonusListen = ReviewViewState(phase: .bonus(.sampleListen, placed: []), progress: sampleProgress)
+    static let bonusRight = ReviewViewState(phase: .bonusFeedback(.sampleGrammar, BonusResult(correct: true, chosen: 1)), progress: sampleProgress)
+    static let bonusWrong = ReviewViewState(
+        phase: .bonusFeedback(.sampleOrder, BonusResult(correct: false, built: ["I'm free", "I think", "after", "three", "o'clock."])),
+        progress: sampleProgress)
 }

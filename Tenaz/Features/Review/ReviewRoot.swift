@@ -13,7 +13,8 @@ struct ReviewRoot: View {
                 @Bindable var model = model
                 ReviewBoard(state: model.state, typed: $model.typed, actions: ReviewActions(
                     choose: model.choose, submit: model.submit, reveal: model.reveal, next: { model.next() },
-                    stop: model.stop, write: write, home: home
+                    stop: model.stop, write: write, home: home,
+                    place: model.placeChunk, unplace: model.unplaceChunk, replay: model.replayBonus
                 ))
             } else {
                 ReviewBoard(state: ReviewViewState(phase: .loading), typed: .constant(""))

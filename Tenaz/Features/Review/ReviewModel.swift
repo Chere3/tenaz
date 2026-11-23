@@ -6,7 +6,7 @@ import TenazCore
 /// (`ReviewStore.record`), sends it to the gamification engine, and drives the screen phases.
 @Observable
 final class ReviewModel {
-    private(set) var state = ReviewViewState(phase: .loading)
+    var state = ReviewViewState(phase: .loading)
     var typed = ""
     /// Called when the session ends with answers (refresh Today) or with none (leave the screen).
     @ObservationIgnored var onFinish: (_ answered: Int) -> Void = { _ in }
@@ -21,7 +21,14 @@ final class ReviewModel {
     @ObservationIgnored private var checkpointShown = false
     @ObservationIgnored private var leveledUp = false
     @ObservationIgnored private var stageAdvanced = false
-    @ObservationIgnored private var timer: Task<Void, Never>?
+    @ObservationIgnored var timer: Task<Void, Never>?
+    // Bonus exercises (`ReviewModel+Bonus`): about one slot in four, between cards, never FSRS.
+    @ObservationIgnored var bonusDeck: BonusDeck?
+    @ObservationIgnored var cadence = BonusCadence()
+    /// The card drawn before a bonus took its slot; shown right after the bonus.
+    @ObservationIgnored var pending: SessionItem?
+    @ObservationIgnored var speaker: ExamSpeaking?
+    @ObservationIgnored var bonusAt = Date.distantPast
 
     /// Return within this window after feedback appears is ignored (key repeat, double submit).
     static let advanceDebounce: TimeInterval = 0.25
@@ -57,6 +64,8 @@ final class ReviewModel {
                 return
             }
             session = next
+            bonusDeck = BonusDeck(env: env, compact: false)
+            speaker = NeuralSpeaker()
             advance(now: now)
         } catch {
             NSLog("Tenaz: review session failed to start: \(error)")
@@ -80,8 +89,16 @@ final class ReviewModel {
     func advance(now: Date = .now) {
         timer?.cancel()
         guard var current = session else { return }
-        if let item = current.next(now: now) {
+        if let item = pending ?? current.next(now: now) {
             session = current
+            if pending == nil, cadence.isDue, let bonus = bonusDeck?.next(now: now) {
+                pending = item
+                cadence.bonusShown()
+                showBonus(bonus, now: now)
+                return
+            }
+            pending = nil
+            cadence.cardShown()
             typed = ""
             shownAt = now
             state.phase = .question(ReviewCardModel(item))
@@ -103,6 +120,7 @@ final class ReviewModel {
     // MARK: Answers
 
     func choose(_ index: Int) {
+        if case .bonus = state.phase { return chooseBonus(index) }
         guard case let .question(card) = state.phase, card.isChoice else { return }
         answer(.choice(index), mode: .choice, card: card, chosen: index)
     }
@@ -118,8 +136,10 @@ final class ReviewModel {
             } else {
                 answer(.typed(text), mode: .typed, card: card, typedText: text)
             }
-        case .feedback, .checkpoint:
+        case .feedback, .checkpoint, .bonusFeedback:
             next()
+        case .bonus:
+            submitBonusOrder()
         default:
             break
         }
@@ -127,6 +147,7 @@ final class ReviewModel {
 
     /// "I don't know": show the answer now; it counts as a miss and comes back soon.
     func reveal() {
+        if case .bonus = state.phase { return revealBonus() }
         guard case let .question(card) = state.phase else { return }
         switch card.type {
         case .recognition: answer(.choice(-1), mode: .choice, card: card, chosen: nil)
@@ -148,6 +169,9 @@ final class ReviewModel {
                 advance(now: now)
             }
         case .checkpoint:
+            advance(now: now)
+        case .bonusFeedback:
+            guard now.timeIntervalSince(bonusAt) >= Self.advanceDebounce else { return }
             advance(now: now)
         default:
             break
@@ -226,14 +250,16 @@ final class ReviewModel {
         }
     }
 
-    private func refreshRemaining() {
+    func refreshRemaining() {
         guard let session else { return }
-        let onScreen = state.phase.card != nil && state.phase.feedback == nil ? 1 : 0
+        let onScreen = (state.phase.card != nil && state.phase.feedback == nil) || pending != nil ? 1 : 0
         state.progress.remaining = session.queue.count + session.relearn.count + onScreen
     }
 
     private func finish() {
         timer?.cancel()
+        speaker?.stop()
+        pending = nil
         let answered = state.progress.answered
         defer { onFinish(answered) }
         let engineState = try? env.gamification?.state()

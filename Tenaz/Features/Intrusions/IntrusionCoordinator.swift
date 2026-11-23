@@ -324,10 +324,31 @@ final class IntrusionCoordinator {
         return OverlayBatch.pick(session.queue, size: size)
     }
 
-    func makeOverlayModel(items: [SessionItem], mode: OverlayMode, now: Date = Date()) -> OverlayModel {
+    func makeOverlayModel(items: [SessionItem], mode: OverlayMode, now: Date = Date(), bonus: BonusExercise? = nil,
+                          bonusSlot: Int? = nil) -> OverlayModel {
         let snoozes = (try? store?.hatchCount(.snooze, day: DayBoundary.day(for: now))) ?? 0
         return OverlayModel(items: items, mode: mode, reviewStore: env.reviewStore, gamification: env.gamification,
-                            skipCost: responseCostOn ? 3 : 0, snoozesLeft: max(0, Self.snoozesPerDay - snoozes), shownAt: now)
+                            skipCost: responseCostOn ? 3 : 0, snoozesLeft: max(0, Self.snoozesPerDay - snoozes), shownAt: now,
+                            bonus: bonus, bonusSlot: bonusSlot, speaker: bonus?.kind == .listen ? NeuralSpeaker() : nil)
+    }
+
+    static let bonusCadenceKey = "overlayBonusCardsSince"
+
+    /// About one overlay slot in four is a quick bonus exercise from the bank, swapped for a card so
+    /// the batch keeps its size and its 90 s limit. Poster batches only (the sticker is too small),
+    /// never the fading recall check or a smoke. The count carries across batches.
+    private func placeBonus(_ items: [SessionItem], mode: OverlayMode, trigger: IntrusionTrigger, now: Date)
+        -> (items: [SessionItem], bonus: BonusExercise?, slot: Int?) {
+        guard mode == .poster, trigger != .fading, smokeName == nil else { return (items, nil, nil) }
+        let defaults = UserDefaults.standard
+        var cadence = BonusCadence(cardsSinceBonus: defaults.integer(forKey: Self.bonusCadenceKey))
+        var placed: (items: [SessionItem], bonus: BonusExercise?, slot: Int?) = (items, nil, nil)
+        if let slot = cadence.overlaySlot(batch: items.count), let bonus = BonusDeck(env: env, compact: true).next(now: now) {
+            placed = (Array(items.dropLast()), bonus, slot)
+        }
+        cadence.overlayBatch(size: items.count, bonusAt: placed.slot)
+        defaults.set(cadence.cardsSinceBonus, forKey: Self.bonusCadenceKey)
+        return placed
     }
 
     private func showOverlay(mode: OverlayMode, trigger: IntrusionTrigger, items override: [SessionItem]? = nil) {
@@ -337,8 +358,14 @@ final class IntrusionCoordinator {
             return
         }
         let now = Date()
-        let model = makeOverlayModel(items: items, mode: mode, now: now)
+        let batch = override == nil ? placeBonus(items, mode: mode, trigger: trigger, now: now) : (items: items, bonus: nil, slot: nil)
+        let model = makeOverlayModel(items: batch.items, mode: mode, now: now, bonus: batch.bonus, bonusSlot: batch.slot)
         model.onFinish = { [weak self] outcome in self?.finish(outcome) }
+        if let database = env.database {
+            model.onBonusShown = { bonus in
+                do { try BonusStore(database: database).shown(bonus, at: Date()) } catch { NSLog("Tenaz: bonus exposure not saved: \(error)") }
+            }
+        }
         visible = .overlay(model, trigger: trigger, shownAt: now)
         let deadline = now.addingTimeInterval(smokeName == nil ? 90 : 2.2)
         let stage = self.stage

@@ -2,19 +2,28 @@ import SwiftUI
 
 /// Four options on one paper sheet (2×2, split by hairlines); keys 1-4 pick while the question is open.
 struct ChoiceGrid: View {
-    let card: ReviewCardModel
+    let options: [String]
     let choose: (Int) -> Void
+
+    init(card: ReviewCardModel, choose: @escaping (Int) -> Void) {
+        self.init(options: card.options, choose: choose)
+    }
+
+    init(options: [String], choose: @escaping (Int) -> Void) {
+        self.options = options
+        self.choose = choose
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(0 ..< 2, id: \.self) { row in
+            ForEach(0 ..< (options.count + 1) / 2, id: \.self) { row in
                 if row > 0 { Rectangle().fill(Tokens.ink.opacity(0.12)).frame(height: Tokens.rule) }
                 HStack(spacing: 0) {
                     ForEach(0 ..< 2, id: \.self) { column in
                         let index = row * 2 + column
                         if column > 0 { Rectangle().fill(Tokens.ink.opacity(0.12)).frame(width: Tokens.rule) }
-                        if card.options.indices.contains(index) {
-                            ChoiceOption(number: index + 1, text: card.options[index]) {
+                        if options.indices.contains(index) {
+                            ChoiceOption(number: index + 1, text: options[index]) {
                                 choose(index)
                             }
                             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: [])
