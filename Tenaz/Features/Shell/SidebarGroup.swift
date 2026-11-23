@@ -8,7 +8,7 @@ enum SidebarGroup: String, CaseIterable, Identifiable {
 
     var routes: [Route] {
         switch self {
-        case .learn: [.home, .review, .placement, .exams, .library]
+        case .learn: [.home, .review, .practice, .placement, .exams, .library]
         case .progress: [.quests, .achievements, .weeklyReview]
         case .setup: [.contract, .settings]
         }

@@ -8,7 +8,7 @@ struct HomeView: View {
 
     var body: some View {
         HomeBoard(summary: today.summary, actions: HomeActions(
-            primary: primary, dailyCheck: dailyCheck, write: write, quests: quests, level: level, hatch: hatch
+            primary: primary, dailyCheck: dailyCheck, write: write, quests: quests, level: level, practice: practice, hatch: hatch
         ))
         .onAppear(perform: today.refresh)
     }
@@ -35,6 +35,10 @@ struct HomeView: View {
 
     private func quests() {
         navigator.route = .quests
+    }
+
+    private func practice() {
+        navigator.route = .practice
     }
 
     private func level() {

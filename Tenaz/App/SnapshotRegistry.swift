@@ -74,6 +74,10 @@ enum SnapshotRegistry {
             "settings-intrusions": IntrusionSnapshots.entry("settings-intrusions", env),
             "settings-safety": IntrusionSnapshots.entry("settings-safety", env),
         ]
+        // Practice builders register their screens in their own folders (no line here needed).
+        all.merge(PracticeSnapshots.screens(env)) { a, _ in a }
+        all.merge(ConversationSnapshots.screens(env)) { a, _ in a }
+        all.merge(PronunciationSnapshots.screens(env)) { a, _ in a }
         // Tena alone on a transparent background (`tena-happy`, `tena-focused`...), for design mockups.
         for mood in TenaMood.allCases {
             all["tena-\(mood.rawValue)"] = SnapshotEntry(view: AnyView(TenaView(mood: mood, stage: .juvenile, size: 520, word: "levera")), size: CGSize(width: 520, height: 520))

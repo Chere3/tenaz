@@ -2,7 +2,7 @@ import Foundation
 
 /// Every destination in the main window. Builders add their screen's view in MainWindow's switch.
 enum Route: String, CaseIterable, Identifiable, Hashable {
-    case home, review, placement, exams, library, achievements, quests, weeklyReview, contract, settings
+    case home, review, practice, placement, exams, library, achievements, quests, weeklyReview, contract, settings
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum Route: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: "Today"
         case .review: "Review"
+        case .practice: "Practice"
         case .placement: "Placement test"
         case .exams: "Exams"
         case .library: "Library"
@@ -25,6 +26,7 @@ enum Route: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: "sun.max"
         case .review: "rectangle.stack"
+        case .practice: "waveform"
         case .placement: "flag.checkered"
         case .exams: "checklist"
         case .library: "books.vertical"

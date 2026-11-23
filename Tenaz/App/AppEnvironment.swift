@@ -17,6 +17,13 @@ final class AppEnvironment {
     let reviewStore: ReviewStore?
     /// The process's one Claude grading queue (started by AppDelegate on a normal launch only).
     let grading: GradingService
+    /// Tena's voice for Practice (live Kokoro, system fallback); silent in automation.
+    let voice: any TenaVoicing
+
+    /// A speech-to-text for one Practice screen; scripted (never the microphone) in automation.
+    func makeTranscriber() -> any LiveTranscribing {
+        LaunchArguments.current.isAutomation ? ScriptedTranscriber() : LiveTranscriber()
+    }
 
     init(inMemory: Bool = false) {
         paths = Paths.forApp(bundleIdentifier: Bundle.main.bundleIdentifier)
@@ -29,6 +36,7 @@ final class AppEnvironment {
         grading = GradingService(database: database, cli: claude)
         gamification = database.flatMap { try? GamificationEngine.bundled(database: $0, contentRoot: root) }
         reviewStore = database.map { ReviewStore(database: $0) }
+        voice = LaunchArguments.current.isAutomation ? SilentTenaVoice() : TenaVoice(helper: KokoroHelper(paths: paths))
         if let database {
             do { try ContentImporter.importVocab(content.vocab, into: database, now: Date()) } catch { NSLog("Tenaz: content import failed: \(error)") }
         }

@@ -28,6 +28,14 @@ targets:
       # The voice-cast golden vectors, for `--tenaz-selftest audio` (also read by the Swift and Python tests).
       - path: Tests/TenazCoreTests/Fixtures/voice-cast-golden.json
         buildPhase: resources
+    postCompileScripts:
+      # The live Kokoro helper (Practice voice): only the three files it needs, never .venv or caches.
+      - name: Bundle TTS helper
+        basedOnDependencyAnalysis: false
+        script: |
+          dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/tts"
+          mkdir -p "$dest"
+          cp "${SRCROOT}/scripts/tts/serve.py" "${SRCROOT}/scripts/tts/pyproject.toml" "${SRCROOT}/scripts/tts/uv.lock" "$dest/"
     dependencies:
       - package: TenazCore
         product: TenazCore
@@ -44,6 +52,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Tenaz/Resources/Tenaz.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         SWIFT_STRICT_CONCURRENCY: complete
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         SWIFT_APPROACHABLE_CONCURRENCY: YES
         LSApplicationCategoryType: public.app-category.education

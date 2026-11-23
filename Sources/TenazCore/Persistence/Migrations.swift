@@ -16,6 +16,9 @@ enum Migrations {
         ProgressSchema.register(&m)
         IntrusionSchema.register(&m)
         ExposureSchema.register(&m)
+        PracticeSchema.register(&m)
+        ConversationSchema.register(&m)
+        PronunciationSchema.register(&m)
         return m
     }
 }

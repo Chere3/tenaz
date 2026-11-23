@@ -20,6 +20,7 @@ struct MainWindow: View {
                 switch navigator.route {
                 case .home: HomeView()
                 case .review: ReviewRoot()
+                case .practice: PracticeRoot()
                 case .placement: PlacementEntryView()
                 case .exams: ExamsRoot()
                 case .library: LibraryRoot()

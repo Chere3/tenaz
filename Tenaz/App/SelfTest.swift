@@ -42,6 +42,10 @@ enum SelfTest {
             return placementWindow()
         case "audio":
             return audio(environment: env)
+        case "voice":
+            return await voice(environment: env)
+        case "practice":
+            return await practice()
         case "mascot":
             return mascot()
         case "mascot-dump":

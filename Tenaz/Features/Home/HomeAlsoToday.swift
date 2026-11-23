@@ -24,6 +24,7 @@ struct HomeAlsoToday: View {
             items.append(Item(id: "check", title: "quick check",
                               help: "Daily check, about \(summary.dailyCheckMinutes) minutes", action: actions.dailyCheck))
         }
+        items.append(Item(id: "practice", title: "talk with Tena", help: "Practice: conversation and pronunciation", action: actions.practice))
         return items
     }
 
