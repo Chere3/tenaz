@@ -29,6 +29,14 @@ struct PenaltyTests {
         #expect(skip.penalty?.outcome != .waived)
     }
 
+    @Test func absenceCostsNothingWhenResponseCostIsOff() throws {
+        let f = try GamificationFixture()
+        try f.qualifyToday()
+        let start = try f.state.mascot.vitality
+        f.advance(days: 10)
+        #expect(try f.state.mascot.vitality == start)
+    }
+
     @Test func longAbsenceStopsAtTheVitalityFloor() throws {
         let f = try GamificationFixture()
         try f.arm(.responseCost)
