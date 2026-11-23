@@ -84,6 +84,15 @@ struct BonusTests {
         for _ in 0 ..< 20 { #expect(picker.pick(after: nil, rng: &rng)?.id == "g3") }
     }
 
+    @Test func neverRepeatsTheLastExerciseEvenInATinyPool() {
+        var rng = SeededRandom(seed: 5)
+        #expect(Self.picker([Self.grammar("g1")]).pick(after: .grammar, lastId: "g1", rng: &rng) == nil)
+        let two = Self.picker([Self.grammar("g1"), Self.grammar("g2")])
+        for _ in 0 ..< 20 { #expect(two.pick(after: nil, lastId: "g1", rng: &rng)?.id == "g2") }
+        let fixes = Self.picker([], errors: [Self.mistake(1), Self.mistake(2)])
+        for _ in 0 ..< 20 { #expect(fixes.pick(after: nil, lastId: "ledger:1", rng: &rng)?.id == "ledger:2") }
+    }
+
     @Test func reservedIdsAreNeverPicked() {
         let picker = Self.picker([Self.grammar("g1"), Self.grammar("g2")], reserved: ["g1"])
         var rng = SeededRandom(seed: 3)

@@ -79,14 +79,15 @@ public struct BonusPicker: Sendable {
     }
 
     /// The next exercise, or nil when the bank has nothing quick to offer.
-    public func pick(after last: BonusKind?, rng: inout SeededRandom) -> BonusExercise? {
+    /// `lastId` is the exercise shown just before: never picked again, even when the pool is down to it.
+    public func pick(after last: BonusKind?, lastId: String? = nil, rng: inout SeededRandom) -> BonusExercise? {
         let kinds = availableKinds
         guard !kinds.isEmpty else { return nil }
         let fresh = kinds.filter { $0 != last }
         let choices = fresh.isEmpty ? kinds : fresh
         let kind = choices[Int.random(in: 0 ..< choices.count, using: &rng)]
-        if kind == .fix { return fix(rng: &rng) }
-        guard let item = exposure.pick(pools[kind] ?? [], rng: &rng) else { return nil }
+        if kind == .fix { return fix(avoiding: lastId, rng: &rng) }
+        guard let item = exposure.pick((pools[kind] ?? []).filter { $0.id != lastId }, rng: &rng) else { return nil }
         return Self.exercise(item, kind: kind)
     }
 
@@ -108,9 +109,10 @@ public struct BonusPicker: Sendable {
     }
 
     /// The most frequent mistake not shown in 180 days; ties broken at random. Two versions, shuffled.
-    private func fix(rng: inout SeededRandom) -> BonusExercise? {
-        guard let top = mistakes.map(\.count).max() else { return nil }
-        let tied = mistakes.filter { $0.count == top }
+    private func fix(avoiding lastId: String?, rng: inout SeededRandom) -> BonusExercise? {
+        let rows = mistakes.filter { $0.id.map(Self.ledgerId) != lastId }
+        guard let top = rows.map(\.count).max() else { return nil }
+        let tied = rows.filter { $0.count == top }
         let row = tied[Int.random(in: 0 ..< tied.count, using: &rng)]
         let right = row.correction.trimmingCharacters(in: .whitespacesAndNewlines)
         let wrong = row.example.trimmingCharacters(in: .whitespacesAndNewlines)

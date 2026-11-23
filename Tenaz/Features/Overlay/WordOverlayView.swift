@@ -66,7 +66,7 @@ struct WordOverlayView: View {
         .padding(.horizontal, Tokens.Space.xxl)
         .padding(.vertical, Tokens.Space.l)
         .background(alignment: .bottomTrailing) {
-            OverlayTena(phase: model.phase, stage: stage, size: 400)
+            OverlayTena(phase: model.phase, stage: stage, size: 400, bonus: model.isBonusSlot)
                 .padding(.trailing, Tokens.Space.m)
         }
         .background {

@@ -6,6 +6,8 @@ struct OverlayTena: View {
     let phase: OverlayPhase
     let stage: TenaStage
     var size: CGFloat = 200
+    /// A bonus exercise has no retry coming back, so its wrong line does not promise one.
+    var bonus = false
 
     private var mood: TenaMood {
         switch phase {
@@ -20,7 +22,7 @@ struct OverlayTena: View {
         switch phase {
         case .asking: "You know this one."
         case .correct: "Yes! That's it."
-        case .wrong: "We go again soon."
+        case .wrong: bonus ? "Now you know." : "We go again soon."
         case let .done(correct, total, _): correct == total ? "Perfect. Back to work!" : "Good. Back to work!"
         }
     }

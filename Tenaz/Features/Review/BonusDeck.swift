@@ -15,6 +15,7 @@ final class BonusDeck {
     private var history: [ExposureRecord]
     private var cachedLines: [String: Bool] = [:]
     private var last: BonusKind?
+    private var lastId: String?
     private var rng = SeededRandom(seed: UInt64.random(in: 1 ... UInt64(Int64.max)))
 
     init(env: AppEnvironment, compact: Bool) {
@@ -31,8 +32,9 @@ final class BonusDeck {
     func next(now: Date = .now) -> BonusExercise? {
         let picker = BonusPicker(library: library, history: history, errors: errors, now: now, compact: compact,
                                  reserved: reserved, isCached: isCached)
-        guard let exercise = picker.pick(after: last, rng: &rng) else { return nil }
+        guard let exercise = picker.pick(after: last, lastId: lastId, rng: &rng) else { return nil }
         last = exercise.kind
+        lastId = exercise.id
         history.append(exercise.exposure(at: now))
         return exercise
     }
