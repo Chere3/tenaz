@@ -14,21 +14,40 @@ struct PenaltyTests {
         #expect(s.mood == .sad)
     }
 
-    @Test func drainStopsAfterTwoMissedDays() throws {
+    @Test func absenceKeepsDrainingAtAHalvingRate() throws {
         let f = try GamificationFixture()
         try f.arm(.responseCost)
         try f.qualifyToday()
         let start = try f.state.mascot.vitality
-        f.advance(days: 5) // 4 missed days
+        f.advance(days: 5) // 4 missed days: 10 + 5 + 2 + 1
         let s = try f.state
-        // Two missed days cost -10 each, then the soft freeze stops the drain; the return day
-        // (welcome back, 3+ missed) gives +10 once and pauses penalties.
         #expect(s.welcomeBack)
-        #expect(s.mascot.vitality == start - 20 + PenaltyPolicy.welcomeBackVitality)
+        // No welcome-back gift, and penalties still count on the return day.
+        #expect(s.mascot.vitality == start - 18)
         let skip = try f.engine.handle(.gateSkipped(useMercy: false))
-        #expect(skip.vitalityDelta == 0)
-        #expect(skip.penalty?.outcome == .waived)
-        #expect(try f.state.mascot.vitality == start - 10) // +10 only once
+        #expect(skip.vitalityDelta < 0)
+        #expect(skip.penalty?.outcome != .waived)
+    }
+
+    @Test func longAbsenceStopsAtTheVitalityFloor() throws {
+        let f = try GamificationFixture()
+        try f.arm(.responseCost)
+        try f.qualifyToday()
+        f.advance(days: 120)
+        #expect(try f.state.mascot.vitality == MascotMeters.vitalityFloor)
+    }
+
+    @Test func absenceDecayHalvesWithAFloor() {
+        #expect((1...6).map { PenaltyPolicy.absenceDecay(missedRun: $0) } == [-10, -5, -2, -1, -1, -1])
+        #expect(PenaltyPolicy.absenceDecay(missedRun: 500) == -PenaltyPolicy.absenceDecayFloor)
+    }
+
+    @Test func fadingAsksOnceADayWhenWeakOrOverdue() {
+        #expect(FadingCheck.isDue(vitality: 30, dueCount: 0, oldestOverdueHours: 0, today: 5, lastShownDay: nil))
+        #expect(FadingCheck.isDue(vitality: 100, dueCount: 3, oldestOverdueHours: 30, today: 5, lastShownDay: 4))
+        #expect(!FadingCheck.isDue(vitality: 100, dueCount: 3, oldestOverdueHours: 2, today: 5, lastShownDay: nil))
+        #expect(!FadingCheck.isDue(vitality: 15, dueCount: 9, oldestOverdueHours: 99, today: 5, lastShownDay: 5))
+        #expect(IntrusionTriggers(unlock: false).allows(.fading) == false)
     }
 
     @Test func missedMinimumCostsScalesUnderResponseCost() throws {

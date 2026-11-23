@@ -6,6 +6,8 @@ public enum IntrusionTrigger: String, Codable, CaseIterable, Sendable {
     case idleReturn
     /// Switched apps after 25+ minutes in one app.
     case appSwitch
+    /// An unlock while Tena is fading (`FadingCheck`): a 5-card batch, once a day.
+    case fading
     /// Started by hand (Settings "Try it now").
     case manual
     /// `--tenaz-smoke` automation.

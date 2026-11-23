@@ -18,6 +18,8 @@ final class IntrusionCoordinator {
     static let lastUnlockKey = "lastUnlockAt"
     /// The gate prompt shown but not yet completed or skipped: the next gate shows it again.
     static let pendingGateKey = "gatePendingPromptId"
+    /// The learning day the "Tena is fading" batch last reached the screen (once a day).
+    static let fadingShownDayKey = "fadingShownDay"
 
     let env: AppEnvironment
     let probes = SignalProbes()
@@ -113,11 +115,23 @@ final class IntrusionCoordinator {
         lockedSince = nil
         defaults.set(now.timeIntervalSince1970, forKey: Self.lastUnlockKey)
         settings = IntrusionSettings(defaults: defaults)
-        if qualifies, settings.gateEnabled {
+        if settings.overlaysEnabled, fadingDue(now: now) {
+            request(.overlay, trigger: .fading)
+        } else if qualifies, settings.gateEnabled {
             request(.gate, trigger: .unlock)
         } else {
             request(.overlay, trigger: .unlock)
         }
+    }
+
+    /// Tena is weak or reviews are overdue, and today's fading batch has not been shown yet.
+    private func fadingDue(now: Date) -> Bool {
+        guard let g = env.gamification, let state = try? g.state() else { return false }
+        let learning = try? env.reviewStore?.learningSnapshot(now: now, stages: g.stages)
+        let lastShown = UserDefaults.standard.object(forKey: Self.fadingShownDayKey) as? Int
+        return FadingCheck.isDue(vitality: state.mascot.vitality, dueCount: learning?.dueCount ?? 0,
+                                 oldestOverdueHours: learning?.oldestOverdueHours ?? 0,
+                                 today: DayBoundary.day(for: now), lastShownDay: lastShown)
     }
 
     private func appActivated(_ bundleId: String?) {
@@ -233,10 +247,10 @@ final class IntrusionCoordinator {
         (try? env.gamification?.state().mascot.stage).flatMap { TenaStage(rawValue: $0) } ?? .juvenile
     }
 
-    func overlayBatch(now: Date = Date()) -> [SessionItem] {
+    func overlayBatch(now: Date = Date(), size: Int = OverlayBatch.size) -> [SessionItem] {
         guard let session = try? env.reviewStore?.startSession(book: PromptBook(vocab: env.content.vocab), surface: .overlay, now: now)
         else { return [] }
-        return OverlayBatch.pick(session.queue)
+        return OverlayBatch.pick(session.queue, size: size)
     }
 
     func makeOverlayModel(items: [SessionItem], mode: OverlayMode, now: Date = Date()) -> OverlayModel {
@@ -246,7 +260,7 @@ final class IntrusionCoordinator {
     }
 
     private func showOverlay(mode: OverlayMode, trigger: IntrusionTrigger, items override: [SessionItem]? = nil) {
-        let items = override ?? overlayBatch()
+        let items = override ?? overlayBatch(size: trigger == .fading ? FadingCheck.reviewsAsked : OverlayBatch.size)
         guard !items.isEmpty else {
             log(.overlay, trigger: trigger, verdict: .deferred("nothing due"), outcome: .deferred, mode: mode)
             return
@@ -270,6 +284,7 @@ final class IntrusionCoordinator {
             .environment(env)
         }
         log(.overlay, trigger: trigger, verdict: .show(mode), outcome: .shown, mode: mode)
+        if trigger == .fading { UserDefaults.standard.set(DayBoundary.day(for: now), forKey: Self.fadingShownDayKey) }
         afterShow()
     }
 

@@ -27,13 +27,15 @@ extension GamificationEngine {
                 var spirit = 0
                 if !stat.qualified {
                     missedAny = true
-                    // Only under Response cost, judged as of that day's end; soft freeze after 2 in a row.
+                    // Only under Response cost, judged as of that day's end; the drain halves with each
+                    // missed day in a row (10, 5, 2, 1, ...) but never stops while the learner is away.
                     let dayEnd = boundaryMs(ofDay: LearningDays.adding(1, to: day)) - 1
                     let missedRun = try missedRunEnding(db, at: day, installedDay: m.installedDay)
-                    if contract.isActive(.responseCost, at: dayEnd), missedRun <= PenaltyPolicy.softFreezeAfterMissedDays {
+                    if contract.isActive(.responseCost, at: dayEnd) {
                         let d = PenaltyPolicy.price(.missedMinimum, day: PenaltyPolicy.Day(vitalityLost: stat.vitalityLost, penaltyEvents: stat.penaltyEvents),
                                                     ruleActive: true)
-                        vitality = MascotMeters.clampVitality(m.vitality + d.vitality) - m.vitality
+                        let drain = d.countsAsEvent ? max(d.vitality, PenaltyPolicy.absenceDecay(missedRun: missedRun)) : 0
+                        vitality = MascotMeters.clampVitality(m.vitality + drain) - m.vitality
                         stat.vitalityLost += -vitality
                         let scales = ScalesRules.clampedChange(d.scales, balance: try Self.scalesBalance(db))
                         if scales != 0 {
@@ -76,16 +78,10 @@ extension GamificationEngine {
                 try stat.save(db)
             }
             m.lastSettledDay = yesterday
-            // Welcome back (3+ missed days): penalties are paused today, and under Response cost
-            // Tena gets +10 Vitality once.
+            // Welcome back (3+ missed days): the greeting only. Absence earns no Vitality and pauses
+            // no penalties; Tena heals by reviewing (regainPerReviews).
             if streakNow.welcomeBack, m.lastWelcomeBackDay != today {
                 m.lastWelcomeBackDay = today
-                if contract.isActive(.responseCost, at: now) {
-                    let gain = MascotMeters.clampVitality(m.vitality + PenaltyPolicy.welcomeBackVitality) - m.vitality
-                    m.vitality += gain
-                    var e = MascotEventRecord(ts: now, kind: "welcomeBack", vitalityDelta: gain, spiritDelta: 0)
-                    try e.insert(db)
-                }
             }
             try startRepairIfNeeded(db, mascot: &m, stat: &todayStat, contract: contract)
             try todayStat.save(db)
@@ -100,7 +96,7 @@ extension GamificationEngine {
     func missedRunEnding(_ db: Database, at day: Int, installedDay: Int) throws -> Int {
         var run = 0
         var d = day
-        while d >= installedDay, run <= PenaltyPolicy.softFreezeAfterMissedDays {
+        while d >= installedDay, run <= PenaltyPolicy.absenceDecayRunCap {
             if try DayStatRecord.fetchOne(db, key: d)?.qualified == true { break }
             run += 1
             d = LearningDays.adding(-1, to: d)
