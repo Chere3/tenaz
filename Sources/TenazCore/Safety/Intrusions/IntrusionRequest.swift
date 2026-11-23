@@ -20,12 +20,15 @@ public struct IntrusionRequest: Sendable {
     /// A call or chat app is frontmost with no hard signal: sticker only, no gate.
     public var callOrChatFrontmost: Bool
     public var history: IntrusionHistory
+    /// The return of a batch that timed out ignored (`OverlayRetry`): shown as a poster unless a
+    /// call or chat app is in front. Caps, gap and the policy still apply.
+    public var retry: Bool
 
     public init(surface: IntrusionSurface, trigger: IntrusionTrigger, now: Date, settings: IntrusionSettings,
                 killSwitch: KillSwitchState = KillSwitchState(), calendarGranted: Bool = false, pausedUntil: Date? = nil,
                 meetingUntil: Date? = nil, snoozedUntil: Date? = nil, signals: InterruptionSignals = InterruptionSignals(),
                 policy: InterruptionPolicy = InterruptionPolicy(), callOrChatFrontmost: Bool = false,
-                history: IntrusionHistory = IntrusionHistory()) {
+                history: IntrusionHistory = IntrusionHistory(), retry: Bool = false) {
         self.surface = surface
         self.trigger = trigger
         self.now = now
@@ -39,5 +42,6 @@ public struct IntrusionRequest: Sendable {
         self.policy = policy
         self.callOrChatFrontmost = callOrChatFrontmost
         self.history = history
+        self.retry = retry
     }
 }

@@ -2,6 +2,9 @@
 /// access to the Mac are never touched.
 public enum PenaltyCost: String, Codable, CaseIterable, Sendable {
     case overlaySkip, gateSkip
+    /// The overlay sat ignored until its 90 s watchdog closed it (no answer given). Same price as
+    /// a skip, so ignoring is never the cheaper exit.
+    case overlayTimeout
     /// `timeoutAbandoned`: typed into the gate, then used another app over it. `timeoutIdle` is free.
     case gateTimeoutAbandoned
     case missedMinimum
@@ -13,6 +16,7 @@ public enum PenaltyCost: String, Codable, CaseIterable, Sendable {
     public var vitality: Int {
         switch self {
         case .overlaySkip: -3
+        case .overlayTimeout: -3
         case .gateSkip: -20
         case .gateTimeoutAbandoned: -10
         case .missedMinimum: -10
