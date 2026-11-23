@@ -12,7 +12,7 @@ public struct IntrusionTriggers: Codable, Equatable, Sendable {
 
     public func allows(_ trigger: IntrusionTrigger) -> Bool {
         switch trigger {
-        case .unlock: unlock
+        case .unlock, .fading: unlock
         case .idleReturn: idleReturn
         case .appSwitch: appSwitch
         case .manual, .smoke: true

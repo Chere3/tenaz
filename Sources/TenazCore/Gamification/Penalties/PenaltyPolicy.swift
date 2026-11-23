@@ -1,16 +1,17 @@
 /// Prices a penalty under the safety caps (PLAN F10, section 2 row 4, section 5.2 item 9):
 /// at most -30 Vitality a day, at most 5 minutes of penalty tasks a day, recovery mode after 3
-/// penalty events (no more penalties today), nothing on a welcome-back day. A penalty is only
-/// ever priced or waived; an escape hatch is never refused.
+/// penalty events (no more penalties today). Absence is not an amnesty: a welcome-back day is
+/// priced like any other, and missed days keep draining at a halving rate (`absenceDecay`) down
+/// to Tena's Vitality floor. A penalty is only ever priced or waived; an escape hatch is never refused.
 public enum PenaltyPolicy {
     public static let dailyVitalityCap = 30
     public static let dailyTaskMinutesCap = 5
     public static let recoveryAfterEvents = 3
     public static let mercyTokensPerMonth = 3
-    /// Soft freeze: after this many missed days in a row the drain stops until the learner comes back.
-    public static let softFreezeAfterMissedDays = 2
-    /// The welcome-back day (3+ missed days) gives back this much Vitality, once.
-    public static let welcomeBackVitality = 10
+    /// The smallest drain a missed day costs once the halving has run out (never zero while absent).
+    public static let absenceDecayFloor = 1
+    /// Missed days in a row past which the drain no longer changes (10, 5, 2, 1, 1, ...).
+    public static let absenceDecayRunCap = 8
 
     public struct Day: Equatable, Sendable {
         public var vitalityLost = 0
@@ -42,7 +43,7 @@ public enum PenaltyPolicy {
                              mercyLeft: Int = 0, escaped: Bool = false) -> Decision {
         var d = Decision()
         if !ruleActive { return d }
-        if day.welcomeBack || day.recoveryMode { return d }
+        if day.recoveryMode { return d }
         var vitality = cost.vitality
         if cost == .gateSkip, wantsMercy, mercyLeft > 0 {
             vitality = PenaltyCost.gateSkipWithMercy
@@ -57,7 +58,14 @@ public enum PenaltyPolicy {
 
     /// Whether a penalty task of `minutes` still fits in today's 5-minute budget.
     public static func taskFits(minutes: Int, day: Day) -> Bool {
-        !day.welcomeBack && !day.recoveryMode && day.taskMinutes + minutes <= dailyTaskMinutesCap
+        !day.recoveryMode && day.taskMinutes + minutes <= dailyTaskMinutesCap
+    }
+
+    /// Vitality the `run`-th missed day in a row costs (1-based): the missed-minimum cost halved
+    /// each further idle day, never below `absenceDecayFloor`. The meter's own floor keeps Tena alive.
+    public static func absenceDecay(missedRun run: Int) -> Int {
+        let halvings = min(max(run, 1) - 1, absenceDecayRunCap)
+        return -max(absenceDecayFloor, -PenaltyCost.missedMinimum.vitality >> halvings)
     }
 
     /// Tokens left this month after `usedThisMonth`.
