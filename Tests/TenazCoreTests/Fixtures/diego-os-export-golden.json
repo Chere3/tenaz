@@ -1,0 +1,274 @@
+{
+  "app" : {
+    "build" : "1",
+    "bundle_id" : "com.chere3.tenaz",
+    "variant" : "release",
+    "version" : "0.1.0"
+  },
+  "band_history" : [
+    {
+      "band" : 4,
+      "id" : 1,
+      "skill" : "reading",
+      "source" : "placement",
+      "ts_ms" : 1767720300000
+    },
+    {
+      "band" : 4,
+      "id" : 2,
+      "skill" : "grammar",
+      "source" : "placement",
+      "ts_ms" : 1767720300000
+    },
+    {
+      "band" : 3.5,
+      "id" : 3,
+      "skill" : "speaking",
+      "source" : "placement",
+      "ts_ms" : 1767720300000
+    },
+    {
+      "band" : 3,
+      "id" : 4,
+      "skill" : "writing",
+      "source" : "placement",
+      "ts_ms" : 1767720900000
+    },
+    {
+      "band" : 3.5,
+      "id" : 5,
+      "skill" : "writing",
+      "source" : "placement",
+      "ts_ms" : 1767721000000
+    },
+    {
+      "band" : 4,
+      "id" : 6,
+      "skill" : "overall",
+      "source" : "placement",
+      "ts_ms" : 1767721000000
+    },
+    {
+      "band" : 4,
+      "id" : 7,
+      "skill" : "public",
+      "source" : "placement",
+      "ts_ms" : 1767721000000
+    }
+  ],
+  "contract_ledger" : [
+    {
+      "id" : 1,
+      "kind" : "missedMinimum",
+      "scales_delta" : -20,
+      "ts_ms" : 1767884400000,
+      "vitality_delta" : -10
+    },
+    {
+      "id" : 2,
+      "kind" : "overlaySkip",
+      "scales_delta" : 0,
+      "ts_ms" : 1767888000000,
+      "vitality_delta" : 0
+    },
+    {
+      "id" : 3,
+      "kind" : "extraCards",
+      "scales_delta" : 0,
+      "ts_ms" : 1767891600000,
+      "vitality_delta" : 0
+    }
+  ],
+  "counts" : {
+    "band_history" : 7,
+    "exam_attempts" : 1,
+    "intrusions" : 2,
+    "reviews" : 6,
+    "writing" : 1
+  },
+  "db" : {
+    "migrations" : [
+      "exams_v1",
+      "exams_v2_progress",
+      "exposure_v1",
+      "practice_v1",
+      "progress_v1",
+      "v1_base",
+      "v1_intrusions",
+      "v2_gamification",
+      "v2_scheduling",
+      "v_integrity_event"
+    ]
+  },
+  "exam_attempts" : [
+    {
+      "band" : 4,
+      "finished_at_ms" : 1767720300000,
+      "id" : "4f6c2a10-5d1e-4b7a-9c3e-2a8b7d6e5f40",
+      "kind" : "placement",
+      "sections" : [
+        {
+          "band" : 4,
+          "max" : 6,
+          "score" : 5,
+          "section" : "grammar"
+        },
+        {
+          "band" : 4,
+          "max" : 4,
+          "score" : 3,
+          "section" : "reading"
+        },
+        {
+          "band" : 3.5,
+          "max" : 5,
+          "score" : 4,
+          "section" : "speaking"
+        },
+        {
+          "band" : 3.5,
+          "section" : "writing"
+        }
+      ],
+      "started_at_ms" : 1767718800000,
+      "status" : "done"
+    }
+  ],
+  "export_id" : "3f2a6c1e-8b4d-4e7f-9a10-5c6d7e8f9a0b",
+  "generated_at_ms" : 1767895200000,
+  "intrusions" : [
+    {
+      "decision" : "defer",
+      "id" : 1,
+      "outcome" : "deferred",
+      "reason" : "camera in use",
+      "surface" : "overlay",
+      "trigger" : "idleReturn",
+      "ts_ms" : 1767628800000
+    },
+    {
+      "decision" : "allow",
+      "duration_ms" : 48000,
+      "id" : 2,
+      "outcome" : "completed",
+      "surface" : "gate",
+      "trigger" : "unlock",
+      "ts_ms" : 1767715200000
+    }
+  ],
+  "reviews" : [
+    {
+      "card_id" : "0c4960251059780ba822519d84ddf291",
+      "duration_ms" : 4200,
+      "elapsed_days" : 0,
+      "id" : 1,
+      "input_mode" : "typed",
+      "rating" : 3,
+      "scheduled_days" : 0,
+      "state_after" : "learning",
+      "state_before" : "new",
+      "surface" : "session",
+      "ts_ms" : 1767625200000
+    },
+    {
+      "app_focus_ok" : true,
+      "card_id" : "e828f9fd7eeca03120625f7e28ced8fc",
+      "duration_ms" : 6100,
+      "elapsed_days" : 0,
+      "id" : 2,
+      "input_mode" : "choice",
+      "rating" : 1,
+      "scheduled_days" : 0,
+      "state_after" : "learning",
+      "state_before" : "new",
+      "surface" : "overlay",
+      "ts_ms" : 1767625260000
+    },
+    {
+      "card_id" : "0c4960251059780ba822519d84ddf291",
+      "duration_ms" : 3900,
+      "elapsed_days" : 1,
+      "id" : 3,
+      "input_mode" : "typed",
+      "rating" : 3,
+      "scheduled_days" : 1,
+      "state_after" : "review",
+      "state_before" : "learning",
+      "surface" : "session",
+      "ts_ms" : 1767711600000
+    },
+    {
+      "card_id" : "45753869ef641e1f0b9136bd80e6d31a",
+      "duration_ms" : 5000,
+      "elapsed_days" : 0,
+      "id" : 4,
+      "input_mode" : "typed",
+      "rating" : 3,
+      "scheduled_days" : 0,
+      "state_after" : "learning",
+      "state_before" : "new",
+      "surface" : "gate",
+      "ts_ms" : 1767711720000
+    },
+    {
+      "card_id" : "0c4960251059780ba822519d84ddf291",
+      "duration_ms" : 2500,
+      "elapsed_days" : 1,
+      "id" : 5,
+      "input_mode" : "typed",
+      "rating" : 4,
+      "scheduled_days" : 2.5,
+      "state_after" : "review",
+      "state_before" : "review",
+      "surface" : "overlay",
+      "ts_ms" : 1767798000000
+    },
+    {
+      "app_focus_ok" : false,
+      "card_id" : "45753869ef641e1f0b9136bd80e6d31a",
+      "duration_ms" : 8000,
+      "elapsed_days" : 1.25,
+      "id" : 6,
+      "input_mode" : "typed",
+      "rating" : 1,
+      "scheduled_days" : 0.5,
+      "state_after" : "relearning",
+      "state_before" : "learning",
+      "surface" : "session",
+      "ts_ms" : 1767798030000
+    }
+  ],
+  "schema" : "tenaz-export/1",
+  "snapshot" : {
+    "cards_by_state" : {
+      "learning" : 1,
+      "new" : 2,
+      "relearning" : 1,
+      "review" : 1
+    },
+    "mastered_words" : 1,
+    "recovery_mode" : true,
+    "scales" : 25,
+    "stage" : {
+      "index" : 3,
+      "name" : "Juvenile"
+    },
+    "verified_band" : 4,
+    "vitality" : 72
+  },
+  "timezone" : "America/Mexico_City",
+  "window" : {
+    "from_ms" : 1767625200000,
+    "to_ms" : 1767895200000,
+    "truncated" : false
+  },
+  "writing" : [
+    {
+      "grade" : 3.25,
+      "id" : 1,
+      "kind" : "gate",
+      "ts_ms" : 1767801600000,
+      "word_count" : 31
+    }
+  ]
+}
