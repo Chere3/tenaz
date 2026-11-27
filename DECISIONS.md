@@ -14,7 +14,11 @@ These were written at the start of the project as stated assumptions rather than
 2. **Every gate and overlay ships disabled by default**, and each one has a tested escape hatch: an emergency skip (with a penalty, not a lockout), a global kill-switch hotkey, a `defaults write` kill switch, and a maximum on-screen time. Nothing may ever lock the learner out of their own Mac, block a work meeting, or survive a force-quit.
 3. **Tivra (the sibling focus app) is read-only from this project.** Integration code lives in Tenaz; any Tivra-side change is written as a proposal/patch in `docs/proposals/` and is never installed automatically.
 4. **Claude goes through the `claude` CLI** (claude.ai session), never an API key. The app resolves the `claude` binary at `~/.local/bin/claude` explicitly and removes `ANTHROPIC_API_KEY` from the child environment. Everything core (deck, FSRS, mascot, overlays) works without Claude.
-5. **Data stays local** (Application Support), like Tivra.
+5. **Data stays local** (Application Support), like Tivra. **One explicit, opt-in exception: the Diego OS export** (`docs/diego-os-export.md`).
+   - *What leaves:* the `tenaz-export/1` contract only. That is opaque ids, enum values, numbers and timestamps, and **no text**: no answers, writing, prompts, notes, Claude jobs, Tivra details or card content. Card ids go out as an HMAC, because real ids contain the word.
+   - *Where to:* Diego's own server, only by ssh to one pinned host on his Tailscale tailnet, hourly. There is no HTTP, no telemetry and no other destination.
+   - *How it is read:* a separate command opens `tenaz.sqlite` read-only and never writes, migrates or vacuums it. The app's behavior does not change.
+   - *How it is turned off:* nothing runs until `scripts/diego-os/install.sh` has been run. The file `~/Library/Application Support/Tenaz/DISABLE_DIEGO_OS_EXPORT` stops it at once, and `scripts/diego-os/uninstall.sh` removes the agent.
 
 ## Engineering
 - Native macOS, Swift 6 + SwiftUI (+ AppKit for panels, status item, window levels), macOS 26.
