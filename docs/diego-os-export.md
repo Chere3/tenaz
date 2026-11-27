@@ -46,11 +46,12 @@ tenaz-export --out <file.json> [--variant release|dev] [--db <path>] [--last-day
 1. `tenaz-export --out <private temp folder>/export.json`.
 2. `gzip -9 -n`. If the result is larger than 20,000,000 bytes, it exports again with `--last-days 120`. If the result is still larger than 50,000,000 bytes, it fails with `too_large` before sending.
 3. `sha256` of the `.json.gz`. Before sending, it checks `gzip -t` and that `plutil` reads `schema` as `tenaz-export/1`.
-4. The file goes to the server on ssh's stdin with no remote command: the server forces its own (`diego-os ingest-tenaz`). The ssh options are the contract's (`-i ~/.ssh/diego_os_tenaz_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=~/.ssh/diego_os_known_hosts -o StrictHostKeyChecking=yes`), plus four additions:
-   - `-o IdentityAgent=none`: `~/.ssh/config` has `Host *` pointing at a password manager's agent, which may be locked or prompt while nobody is there.
+4. The file goes to the server on ssh's stdin with no remote command: the server forces its own (`diego-os ingest-tenaz`). The ssh options are the contract's (`-i ~/.ssh/diego_os_tenaz_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=~/.ssh/diego_os_known_hosts -o StrictHostKeyChecking=yes`), plus five additions:
+   - `-F /dev/null`: no `~/.ssh/config` or `/etc/ssh/ssh_config`. A `Host *` block, an `Include`, a proxy, a forward or connection sharing there cannot change where the file goes or how.
+   - `-o IdentityAgent=none`: no ssh agent either, not even one from the environment. A password manager's agent, for example, may be locked or prompt while nobody is there.
    - `-T`: stdin is a file, so no TTY is requested.
    - `-o ServerAliveInterval=15 -o ServerAliveCountMax=4`: a dead link (the Mac slept mid-transfer) ends in about a minute.
-   - A 300-second watchdog: launchd never starts a second copy while one runs, so a hung ssh would block every later run.
+   - A 300-second watchdog: launchd never starts a second copy while one runs, so a hung ssh would block every later run. It marks the run before it stops ssh, so the log says `ssh_timeout`.
 5. Success means ssh exits 0 and the reply is exactly one line, `OK <sha256> <bytes>`, with this file's sha256 and size. Anything else fails. On error the server answers `ERR <code>` (`too_large`, `bad_gzip`, `bad_json`, `bad_schema`, `io`).
 
 `--dry-run` does steps 1 to 3 and stops: no network. There are no retries. When there is no network, or the Mac just woke, the next hourly run tries again. The full history goes every run (the server deduplicates), and a file goes even when nothing changed: its arrival is the server's sign of life.

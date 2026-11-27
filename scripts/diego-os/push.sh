@@ -60,6 +60,7 @@ show() { if [[ -t 2 && -s "$1" ]]; then cat "$1" >&2; fi; }
 
 tmp="$(mktemp -d "$(getconf DARWIN_USER_TEMP_DIR)tenaz-diego-os.XXXXXX")" || fail tmp
 trap 'rm -rf "$tmp"' EXIT
+trap 'exit 143' HUP INT TERM # stopped (bootout, logout): still remove the temporary export
 
 # Runs tenaz-export (extra arguments pass through) and gzips the result. Its summary line is checked
 # against its exact shape, so only counts can reach the log.
@@ -108,16 +109,18 @@ fi
 
 [[ -r "$SSH_KEY" && -r "$KNOWN_HOSTS" ]] || fail missing_ssh_files
 
-# The contract's command, plus: IdentityAgent=none (~/.ssh/config's Host * points ssh at a password manager's
-# agent, which may be locked or prompt while unattended), -T (no TTY request) and keepalives (a dead
-# link ends in about a minute). The watchdog keeps a hung transfer from blocking every later run:
-# launchd never starts a second copy while one is still running.
-ssh -i "$SSH_KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+# The contract's command, plus: -F /dev/null (no ~/.ssh/config or /etc/ssh/ssh_config, so no Host *,
+# Include, proxy, forward or multiplexing can change where this goes), IdentityAgent=none (no agent
+# from the environment either), -T (no TTY request) and keepalives (a dead link ends in about a
+# minute). The watchdog keeps a hung transfer from blocking every later run: launchd never starts a
+# second copy while one is still running.
+ssh -F /dev/null -i "$SSH_KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
   -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes \
   -o IdentityAgent=none -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -T \
   "$DESTINATION" <"$tmp/export.json.gz" >"$tmp/reply" 2>"$tmp/ssh.err" &
 ssh_pid=$!
-(sleep "$SSH_WATCHDOG" && kill -TERM "$ssh_pid") >/dev/null 2>&1 &
+# It leaves a mark before it stops ssh: a killed ssh exits 255, which says nothing about why.
+(sleep "$SSH_WATCHDOG" && { : >"$tmp/timed-out"; kill -TERM "$ssh_pid"; }) >/dev/null 2>&1 &
 watchdog=$!
 ssh_rc=0
 wait "$ssh_pid" || ssh_rc=$?
@@ -135,10 +138,10 @@ fi
 if [[ "$reply" =~ ^ERR\ (too_large|bad_gzip|bad_json|bad_schema|io)$ ]]; then fail "server_${BASH_REMATCH[1]}"; fi
 if [[ "$reply" == ERR* ]]; then fail server_unknown; fi
 if ((ssh_rc == 0)); then fail bad_reply; fi
-if ((ssh_rc == 143)); then fail ssh_timeout; fi
+if [[ -e "$tmp/timed-out" ]]; then fail ssh_timeout; fi
 if grep -q "Permission denied" "$tmp/ssh.err"; then fail ssh_auth; fi
 if grep -qE "Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED" "$tmp/ssh.err"; then fail ssh_host_key; fi
-if grep -qE "timed out|No route to host|Network is unreachable|Connection refused|Could not resolve|Connection closed|Connection reset" "$tmp/ssh.err"; then
+if grep -qE "timed out|not responding|No route to host|Network is unreachable|Connection refused|Could not resolve|Connection closed|Connection reset" "$tmp/ssh.err"; then
   fail ssh_unreachable
 fi
 fail ssh
