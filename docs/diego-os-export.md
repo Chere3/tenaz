@@ -341,3 +341,5 @@ scripts/diego-os/uninstall.sh                  # remove everything; asks before 
 ```
 
 The server must authorize the public key that `install.sh` prints. Until then every real run logs `status=error:ssh_auth`, and `--dry-run` checks everything else. Re-run `install.sh` after changing the exporter: the agent runs the installed copy, never this checkout.
+
+**Server requirement.** OpenSSH must answer on that address and port, with the key's forced command. Do not use Tailscale SSH there: when it is on for the server, it takes port 22 on the tailnet address and lets tailnet devices in without a key (method `none`). `authorized_keys` is never read, so the forced command never runs. The file would go to a login shell instead. To check, run the push's `ssh` command with `-v` and `</dev/null`. It must print `remote software version OpenSSH` and `Authenticated … using "publickey"`. Keep the kill switch on until it does.
