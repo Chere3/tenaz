@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template for the hourly Diego OS export (docs/diego-os-export.md). scripts/diego-os/install.sh replaces
+  __HOME__, writes it to ~/Library/LaunchAgents and bootstraps it; scripts/diego-os/uninstall.sh removes it.
+  No KeepAlive. push.sh writes its own log (~/Library/Logs/Tenaz/diego-os-export.log), so stdout and stderr
+  are discarded and nothing but that one line per run is kept.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.diego.tenaz.diego-os-export</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__HOME__/Library/Application Support/Tenaz/bin/diego-os-push.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>3600</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/dev/null</string>
+    <key>StandardErrorPath</key>
+    <string>/dev/null</string>
+</dict>
+</plist>
