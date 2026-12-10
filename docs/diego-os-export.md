@@ -46,7 +46,10 @@ tenaz-export --out <file.json> [--variant release|dev] [--db <path>] [--last-day
 1. `tenaz-export --out <private temp folder>/export.json`.
 2. `gzip -9 -n`. If the result is larger than 20,000,000 bytes, it exports again with `--last-days 120`. If the result is still larger than 50,000,000 bytes, it fails with `too_large` before sending.
 3. `sha256` of the `.json.gz`. Before sending, it checks `gzip -t` and that `plutil` reads `schema` as `tenaz-export/1`.
-4. The file goes to the server on ssh's stdin with no remote command: the server forces its own (`diego-os ingest-tenaz`). The ssh options are the contract's (`-i ~/.ssh/diego_os_tenaz_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=~/.ssh/diego_os_known_hosts -o StrictHostKeyChecking=yes`), plus five additions:
+4. The file goes to the server on ssh's stdin with no remote command: the server forces its own (`diego-os ingest-tenaz`). It takes two hops, because the server's tailnet port 22 is Tailscale SSH (which never reads `authorized_keys`) and no other tailnet port reaches the server (its `tailscale0` has no address):
+   - The outer ssh goes to `user@100.64.0.1` and only opens a port forward, `-W 127.0.0.1:2222`. It runs no command and offers no key (`PubkeyAuthentication=no`): Tailscale's SSH policy admits this Mac. Its host key is pinned under the tailnet IP and MagicDNS name.
+   - The inner ssh reaches an OpenSSH that runs as an ordinary user on the server's `127.0.0.1:2222` (user unit `diego-os-tenaz-sshd`, config in `~/.config/diego-os/tenaz-sshd/`). That server takes only this key, with `restrict,from="127.0.0.1",command="… diego-os ingest-tenaz"`, and also sets `ForceCommand`. Its own host key is pinned under the alias `tenaz-ingest` (`-o HostKeyAlias`).
+   The inner ssh uses the contract's options (`-i ~/.ssh/diego_os_tenaz_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=~/.ssh/diego_os_known_hosts -o StrictHostKeyChecking=yes`), plus five additions:
    - `-F /dev/null`: no `~/.ssh/config` or `/etc/ssh/ssh_config`. A `Host *` block, an `Include`, a proxy, a forward or connection sharing there cannot change where the file goes or how.
    - `-o IdentityAgent=none`: no ssh agent either, not even one from the environment. A password manager's agent, for example, may be locked or prompt while nobody is there.
    - `-T`: stdin is a file, so no TTY is requested.
@@ -66,7 +69,7 @@ The statuses are a closed set:
 - Success: `ok`, `dry-run`.
 - Exporter failures: `error:export_usage`, `error:export_busy`, `error:export_db_unavailable`, `error:export_schema_not_ready`, `error:export_config`, `error:export_failed`, `error:export_no_output`, `error:export_summary`.
 - Local checks: `error:missing_binary`, `error:tmp`, `error:gzip`, `error:too_large`, `error:bad_gzip`, `error:bad_json`, `error:sha256`, `error:missing_ssh_files`.
-- Transfer: `error:ssh_auth` (the key is not authorized), `error:ssh_host_key`, `error:ssh_unreachable`, `error:ssh_timeout`, `error:ssh`.
+- Transfer: `error:ssh_auth` (the key is not authorized), `error:ssh_host_key`, `error:ssh_unreachable`, `error:ssh_tailscale_check` (Tailscale's `check` SSH action wants a browser login for the hop), `error:ssh_timeout`, `error:ssh`.
 - Server answers: `error:server_<code>` for the codes above, `error:server_unknown`, `error:bad_reply`.
 
 ## Contract `tenaz-export/1`
@@ -342,4 +345,4 @@ scripts/diego-os/uninstall.sh                  # remove everything; asks before 
 
 The server must authorize the public key that `install.sh` prints. Until then every real run logs `status=error:ssh_auth`, and `--dry-run` checks everything else. Re-run `install.sh` after changing the exporter: the agent runs the installed copy, never this checkout.
 
-**Server requirement.** OpenSSH must answer on that address and port, with the key's forced command. Do not use Tailscale SSH there: when it is on for the server, it takes port 22 on the tailnet address and lets tailnet devices in without a key (method `none`). `authorized_keys` is never read, so the forced command never runs. The file would go to a login shell instead. To check, run the push's `ssh` command with `-v` and `</dev/null`. It must print `remote software version OpenSSH` and `Authenticated … using "publickey"`. Keep the kill switch on until it does.
+**Server requirement.** The key's forced command must be enforced by OpenSSH, never by Tailscale SSH: Tailscale SSH lets tailnet devices in without a key (method `none`) and never reads `authorized_keys`, so a file sent straight to it would land in a login shell. That is why the push hops to the ingest sshd. Tailscale's SSH policy must `accept` (not `check`) this Mac as `diego` on the server, or every unattended run fails with `ssh_tailscale_check` once the check expires. To check the setup, run the push's `ssh` command with `-v` and `</dev/null`: the inner connection must print `remote software version OpenSSH` and `Authenticated … using "publickey"`, and the server answers `ERR bad_gzip`. Keep the kill switch on until it does.

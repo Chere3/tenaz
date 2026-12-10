@@ -25,6 +25,10 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 HOST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
 HOST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"
 HOST_NAMES=("100.64.0.1" "server.example.ts.net")
+# The ingest sshd on the server's 127.0.0.1:2222 (reached through the hop); push.sh names it by this alias.
+INGEST_ALIAS="tenaz-ingest"
+INGEST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
+INGEST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 log() { printf '[diego-os install] %s\n' "$*"; }
@@ -83,9 +87,15 @@ if [[ "$fingerprints" != "$HOST_FINGERPRINT" ]]; then
   rm -f "$staged"
   die "the pinned host key does not match $HOST_FINGERPRINT"
 fi
+ingest_fp="$(printf '%s %s\n' "$INGEST_ALIAS" "$INGEST_KEY" | ssh-keygen -l -E sha256 -f - | awk '{print $2}')"
+if [[ "$ingest_fp" != "$INGEST_FINGERPRINT" ]]; then
+  rm -f "$staged"
+  die "the pinned ingest host key does not match $INGEST_FINGERPRINT"
+fi
+printf '%s %s\n' "$INGEST_ALIAS" "$INGEST_KEY" >>"$staged"
 chmod 600 "$staged"
 mv -f "$staged" "$KNOWN_HOSTS"
-log "Pinned the server's host key ($HOST_FINGERPRINT) in $KNOWN_HOSTS"
+log "Pinned the server's host key ($HOST_FINGERPRINT) and the ingest's ($INGEST_FINGERPRINT) in $KNOWN_HOSTS"
 
 # 5. LaunchAgent
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs/Tenaz"

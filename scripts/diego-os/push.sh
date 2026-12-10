@@ -23,7 +23,9 @@ if [[ -e "$SUPPORT/DISABLE_DIEGO_OS_EXPORT" ]]; then exit 0; fi
 BIN="$SUPPORT/bin/tenaz-export"
 SSH_KEY="$HOME/.ssh/diego_os_tenaz_ed25519"
 KNOWN_HOSTS="$HOME/.ssh/diego_os_known_hosts"
-DESTINATION="user@100.64.0.1"
+HOP="user@100.64.0.1"         # the server over Tailscale (Tailscale SSH answers there)
+INGEST_ALIAS="tenaz-ingest" # known_hosts name of the ingest sshd's own host key
+INGEST_PORT=2222                   # the ingest sshd, bound to 127.0.0.1 on the server
 LOG_DIR="$HOME/Library/Logs/Tenaz"
 LOG="$LOG_DIR/diego-os-export.log"
 TRUNCATE_ABOVE=20000000 # gzip bytes; above this, only the last 120 days go
@@ -109,15 +111,23 @@ fi
 
 [[ -r "$SSH_KEY" && -r "$KNOWN_HOSTS" ]] || fail missing_ssh_files
 
-# The contract's command, plus: -F /dev/null (no ~/.ssh/config or /etc/ssh/ssh_config, so no Host *,
+# Two hops (docs/diego-os-export.md, "Transport"). the server's tailnet port 22 is Tailscale SSH, which
+# never reads authorized_keys, and no other tailnet port reaches it. So the outer ssh only opens a
+# port forward (-W, no remote command, no key: Tailscale's own policy admits this Mac) to the ingest
+# sshd on the server's 127.0.0.1:2222. The inner ssh authenticates there with this key, which the server
+# restricts to its forced `diego-os ingest-tenaz`; both host keys are pinned.
+# The contract's options, plus: -F /dev/null (no ~/.ssh/config or /etc/ssh/ssh_config, so no Host *,
 # Include, proxy, forward or multiplexing can change where this goes), IdentityAgent=none (no agent
 # from the environment either), -T (no TTY request) and keepalives (a dead link ends in about a
 # minute). The watchdog keeps a hung transfer from blocking every later run: launchd never starts a
 # second copy while one is still running.
+hop="ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=20 -o IdentityAgent=none -o PubkeyAuthentication=no"
+hop+=" -o UserKnownHostsFile=$KNOWN_HOSTS -o StrictHostKeyChecking=yes -W 127.0.0.1:$INGEST_PORT $HOP"
 ssh -F /dev/null -i "$SSH_KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
-  -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes -o HostKeyAlias="$INGEST_ALIAS" \
   -o IdentityAgent=none -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -T \
-  "$DESTINATION" <"$tmp/export.json.gz" >"$tmp/reply" 2>"$tmp/ssh.err" &
+  -o ProxyCommand="$hop" -p "$INGEST_PORT" user@127.0.0.1 \
+  <"$tmp/export.json.gz" >"$tmp/reply" 2>"$tmp/ssh.err" &
 ssh_pid=$!
 # It leaves a mark before it stops ssh: a killed ssh exits 255, which says nothing about why.
 (sleep "$SSH_WATCHDOG" && { : >"$tmp/timed-out"; kill -TERM "$ssh_pid"; }) >/dev/null 2>&1 &
@@ -138,6 +148,8 @@ fi
 if [[ "$reply" =~ ^ERR\ (too_large|bad_gzip|bad_json|bad_schema|io)$ ]]; then fail "server_${BASH_REMATCH[1]}"; fi
 if [[ "$reply" == ERR* ]]; then fail server_unknown; fi
 if ((ssh_rc == 0)); then fail bad_reply; fi
+# Tailscale's `check` SSH action wants a browser login on the hop; an unattended run can only wait.
+if grep -q "Tailscale SSH requires an additional check" "$tmp/ssh.err"; then fail ssh_tailscale_check; fi
 if [[ -e "$tmp/timed-out" ]]; then fail ssh_timeout; fi
 if grep -q "Permission denied" "$tmp/ssh.err"; then fail ssh_auth; fi
 if grep -qE "Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED" "$tmp/ssh.err"; then fail ssh_host_key; fi
