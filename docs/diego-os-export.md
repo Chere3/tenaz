@@ -16,7 +16,7 @@ Diego OS is Diego's personal system on his own server. It collects data from his
 1. **Read-only.** `tenaz.sqlite` is opened with `SQLITE_OPEN_READONLY` (GRDB `Configuration.readonly`) plus `PRAGMA query_only = 1`. All reads happen in one read transaction, so every section comes from the same snapshot. The command never builds `TenazDatabase` (its init migrates), and it never writes, migrates or vacuums. If the database is locked, the command exits 3. If the database can't be opened read-only, it exits 4: the file is missing, or it is in WAL mode and its `-wal`/`-shm` files are gone. If a migration or column the export reads is missing (an older app, or a migration still running), it exits 5. Each case waits for the next hourly run.
 2. **No free text.** Every query names its columns, and none of them holds text. The command never reads `review_log.answerText`, `writing_entry.prompt`, `writing_entry.text` or `writing_entry.metrics`, or any `gradeJSON` field except the numeric `score`. It never reads `exam_response.answer`, `exam_progress.notes`, `claude_job`, `grade_run`, `error_ledger`, `integrity_event.detail`, `exam_attempt.integrityJSON`, `practice_session.detail`, the note and card content (`note.*`), `reading_log.note`, `if_then_plan`, `weekly_review`, `quest.title`, `library_item`, `penalty_rule.params` or `app_meta`. Real card ids embed the headword (`<deck>-<headword>:<type>`), so `card_id` goes out as an HMAC. An intrusion `reason` goes out only when it is one of the code's fixed literals (listed below).
 3. **Off by default, with a kill switch.** Nothing runs until `scripts/diego-os/install.sh` has been run. If `~/Library/Application Support/Tenaz/DISABLE_DIEGO_OS_EXPORT` exists, both `push.sh` and `tenaz-export` exit 0 silently, before they read or send anything. The command reads the Release data folder (`Application Support/Tenaz`); it reads `TenazDev` only with `--variant dev`, and `push.sh` never passes that flag.
-4. **One destination.** The only network use is `ssh` to Diego's server over his Tailscale tailnet (host, user and pinned host key are in `push.sh` and `install.sh`). There is no HTTP, no telemetry and no other host.
+4. **One destination.** The only network use is `ssh` to Diego's server over his Tailscale tailnet (host, user and pinned host keys are in a local `diego-os-server.conf`, see `scripts/diego-os/server.conf.example`). There is no HTTP, no telemetry and no other host.
 
 ## Command
 
@@ -47,8 +47,8 @@ tenaz-export --out <file.json> [--variant release|dev] [--db <path>] [--last-day
 2. `gzip -9 -n`. If the result is larger than 20,000,000 bytes, it exports again with `--last-days 120`. If the result is still larger than 50,000,000 bytes, it fails with `too_large` before sending.
 3. `sha256` of the `.json.gz`. Before sending, it checks `gzip -t` and that `plutil` reads `schema` as `tenaz-export/1`.
 4. The file goes to the server on ssh's stdin with no remote command: the server forces its own (`diego-os ingest-tenaz`). It takes two hops, because the server's tailnet port 22 is Tailscale SSH (which never reads `authorized_keys`) and no other tailnet port reaches the server (its `tailscale0` has no address):
-   - The outer ssh goes to `user@100.64.0.1` and only opens a port forward, `-W 127.0.0.1:2222`. It runs no command and offers no key (`PubkeyAuthentication=no`): Tailscale's SSH policy admits this Mac. Its host key is pinned under the tailnet IP and MagicDNS name.
-   - The inner ssh reaches an OpenSSH that runs as an ordinary user on the server's `127.0.0.1:2222` (user unit `diego-os-tenaz-sshd`, config in `~/.config/diego-os/tenaz-sshd/`). That server takes only this key, with `restrict,from="127.0.0.1",command="… diego-os ingest-tenaz"`, and also sets `ForceCommand`. Its own host key is pinned under the alias `tenaz-ingest` (`-o HostKeyAlias`).
+   - The outer ssh goes to `HOP` and only opens a port forward, `-W 127.0.0.1:2222`. It runs no command and offers no key (`PubkeyAuthentication=no`): Tailscale's SSH policy admits this Mac. Its host key is pinned under the tailnet IP and MagicDNS name.
+   - The inner ssh reaches an OpenSSH that runs as an ordinary user on the server's `127.0.0.1:2222` (user unit `diego-os-tenaz-sshd`, config in `~/.config/diego-os/tenaz-sshd/`). That server takes only this key, with `restrict,from="127.0.0.1",command="… diego-os ingest-tenaz"`, and also sets `ForceCommand`. Its own host key is pinned under `INGEST_ALIAS` (`-o HostKeyAlias`).
    The inner ssh uses the contract's options (`-i ~/.ssh/diego_os_tenaz_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=~/.ssh/diego_os_known_hosts -o StrictHostKeyChecking=yes`), plus five additions:
    - `-F /dev/null`: no `~/.ssh/config` or `/etc/ssh/ssh_config`. A `Host *` block, an `Include`, a proxy, a forward or connection sharing there cannot change where the file goes or how.
    - `-o IdentityAgent=none`: no ssh agent either, not even one from the environment. A password manager's agent, for example, may be locked or prompt while nobody is there.
@@ -68,7 +68,7 @@ tenaz-export --out <file.json> [--variant release|dev] [--db <path>] [--last-day
 The statuses are a closed set:
 - Success: `ok`, `dry-run`.
 - Exporter failures: `error:export_usage`, `error:export_busy`, `error:export_db_unavailable`, `error:export_schema_not_ready`, `error:export_config`, `error:export_failed`, `error:export_no_output`, `error:export_summary`.
-- Local checks: `error:missing_binary`, `error:tmp`, `error:gzip`, `error:too_large`, `error:bad_gzip`, `error:bad_json`, `error:sha256`, `error:missing_ssh_files`.
+- Local checks: `error:missing_binary`, `error:tmp`, `error:gzip`, `error:too_large`, `error:bad_gzip`, `error:bad_json`, `error:sha256`, `error:missing_ssh_files`, `error:missing_server_conf`.
 - Transfer: `error:ssh_auth` (the key is not authorized), `error:ssh_host_key`, `error:ssh_unreachable`, `error:ssh_tailscale_check` (Tailscale's `check` SSH action wants a browser login for the hop), `error:ssh_timeout`, `error:ssh`.
 - Server answers: `error:server_<code>` for the codes above, `error:server_unknown`, `error:bad_reply`.
 
@@ -335,6 +335,7 @@ The real output of the exporter for the synthetic test fixture (`DiegoOSExportFi
 ## Operating it
 
 ```bash
+cp scripts/diego-os/server.conf.example "$HOME/Library/Application Support/Tenaz/diego-os-server.conf"   # then fill it in, chmod 600
 scripts/diego-os/install.sh                    # build, install, keys, pinned host key, agent (runs once now)
 "$HOME/Library/Application Support/Tenaz/bin/diego-os-push.sh" --dry-run   # build and validate, no network
 launchctl print "gui/$(id -u)/com.diego.tenaz.diego-os-export" | head

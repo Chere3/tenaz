@@ -23,9 +23,7 @@ if [[ -e "$SUPPORT/DISABLE_DIEGO_OS_EXPORT" ]]; then exit 0; fi
 BIN="$SUPPORT/bin/tenaz-export"
 SSH_KEY="$HOME/.ssh/diego_os_tenaz_ed25519"
 KNOWN_HOSTS="$HOME/.ssh/diego_os_known_hosts"
-HOP="user@100.64.0.1"         # the server over Tailscale (Tailscale SSH answers there)
-INGEST_ALIAS="tenaz-ingest" # known_hosts name of the ingest sshd's own host key
-INGEST_PORT=2222                   # the ingest sshd, bound to 127.0.0.1 on the server
+SERVER_CONF="$SUPPORT/diego-os-server.conf" # host, user and port of the server; see server.conf.example
 LOG_DIR="$HOME/Library/Logs/Tenaz"
 LOG="$LOG_DIR/diego-os-export.log"
 TRUNCATE_ABOVE=20000000 # gzip bytes; above this, only the last 120 days go
@@ -110,11 +108,15 @@ if ((dry_run)); then
 fi
 
 [[ -r "$SSH_KEY" && -r "$KNOWN_HOSTS" ]] || fail missing_ssh_files
+[[ -r "$SERVER_CONF" ]] || fail missing_server_conf
+# shellcheck source=/dev/null
+source "$SERVER_CONF" 2>/dev/null || fail missing_server_conf
+[[ -n "${HOP:-}" && -n "${INGEST_USER:-}" && -n "${INGEST_PORT:-}" && -n "${INGEST_ALIAS:-}" ]] || fail missing_server_conf
 
-# Two hops (docs/diego-os-export.md, "Transport"). the server's tailnet port 22 is Tailscale SSH, which
+# Two hops (docs/diego-os-export.md, "Transport"). The server's tailnet port 22 is Tailscale SSH, which
 # never reads authorized_keys, and no other tailnet port reaches it. So the outer ssh only opens a
 # port forward (-W, no remote command, no key: Tailscale's own policy admits this Mac) to the ingest
-# sshd on the server's 127.0.0.1:2222. The inner ssh authenticates there with this key, which the server
+# sshd on the server's 127.0.0.1. The inner ssh authenticates there with this key, which the server
 # restricts to its forced `diego-os ingest-tenaz`; both host keys are pinned.
 # The contract's options, plus: -F /dev/null (no ~/.ssh/config or /etc/ssh/ssh_config, so no Host *,
 # Include, proxy, forward or multiplexing can change where this goes), IdentityAgent=none (no agent
@@ -126,7 +128,7 @@ hop+=" -o UserKnownHostsFile=$KNOWN_HOSTS -o StrictHostKeyChecking=yes -W 127.0.
 ssh -F /dev/null -i "$SSH_KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
   -o UserKnownHostsFile="$KNOWN_HOSTS" -o StrictHostKeyChecking=yes -o HostKeyAlias="$INGEST_ALIAS" \
   -o IdentityAgent=none -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -T \
-  -o ProxyCommand="$hop" -p "$INGEST_PORT" user@127.0.0.1 \
+  -o ProxyCommand="$hop" -p "$INGEST_PORT" "$INGEST_USER@127.0.0.1" \
   <"$tmp/export.json.gz" >"$tmp/reply" 2>"$tmp/ssh.err" &
 ssh_pid=$!
 # It leaves a mark before it stops ssh: a killed ssh exits 255, which says nothing about why.

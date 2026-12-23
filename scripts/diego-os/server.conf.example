@@ -1,0 +1,11 @@
+# Copy to ~/Library/Application Support/Tenaz/diego-os-server.conf (chmod 600) and fill in.
+# install.sh and push.sh read it as bash. Keep the real file out of the repository.
+HOP="user@100.64.0.1"                 # the server over Tailscale (Tailscale SSH answers there)
+INGEST_USER="user"                    # who the ingest sshd runs as
+INGEST_PORT=2222                      # the ingest sshd, bound to 127.0.0.1 on the server
+INGEST_ALIAS="tenaz-ingest"           # known_hosts name of the ingest sshd's own host key
+HOST_NAMES=("100.64.0.1" "server.example.ts.net")
+HOST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
+HOST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"
+INGEST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
+INGEST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"

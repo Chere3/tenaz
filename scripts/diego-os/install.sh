@@ -22,17 +22,18 @@ CARD_KEY="$SUPPORT/diego-os-export.key"
 SSH_KEY="$HOME/.ssh/diego_os_tenaz_ed25519"
 KNOWN_HOSTS="$HOME/.ssh/diego_os_known_hosts"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-HOST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
-HOST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"
-HOST_NAMES=("100.64.0.1" "server.example.ts.net")
-# The ingest sshd on the server's 127.0.0.1:2222 (reached through the hop); push.sh names it by this alias.
-INGEST_ALIAS="tenaz-ingest"
-INGEST_KEY="ssh-ed25519 REPLACE_WITH_HOST_KEY"
-INGEST_FINGERPRINT="SHA256:REPLACE_WITH_FINGERPRINT"
+SERVER_CONF="$SUPPORT/diego-os-server.conf" # host, user and pinned host keys; see server.conf.example
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 log() { printf '[diego-os install] %s\n' "$*"; }
 die() { printf '[diego-os install] ERROR: %s\n' "$*" >&2; exit 1; }
+
+[[ -r "$SERVER_CONF" ]] || die "missing $SERVER_CONF; copy scripts/diego-os/server.conf.example there and fill it in"
+# shellcheck source=/dev/null
+source "$SERVER_CONF"
+for name in HOP INGEST_USER INGEST_PORT INGEST_ALIAS HOST_NAMES HOST_KEY HOST_FINGERPRINT INGEST_KEY INGEST_FINGERPRINT; do
+  [[ -n "${!name:-}" ]] || die "$SERVER_CONF does not set $name"
+done
 
 # Copy to a temporary name beside the target, then rename: never a half-written file in place.
 place() { # place <source> <target> <mode>
