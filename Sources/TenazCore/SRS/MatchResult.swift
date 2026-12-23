@@ -10,5 +10,7 @@ public enum MatchResult: Equatable, Sendable {
     case nearMiss
     /// Recall phrases only: one small word is missing ("paste in the chat" for "paste it in the chat").
     case missingWord(String)
+    /// Good English that fits, but not the word or phrase the card teaches.
+    case otherWords
     case wrong
 }

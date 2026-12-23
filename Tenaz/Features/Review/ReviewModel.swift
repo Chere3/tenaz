@@ -239,6 +239,7 @@ final class ReviewModel {
         var feedback = ReviewFeedback(correct: correct, nearMiss: outcome.match == .nearMiss, chosenOption: chosen, typed: typedText, xp: xp,
                                       backIn: outcome.comesBackAt.map { $0.timeIntervalSince(now) }, combo: progress.combo)
         if case let .missingWord(word) = outcome.match { feedback.missingWord = word }
+        feedback.otherWords = outcome.match == .otherWords
         feedback.stopped = outcome.after.isStopped(on: outcome.buryDay)
         state.phase = .feedback(card, feedback)
         feedbackAt = now

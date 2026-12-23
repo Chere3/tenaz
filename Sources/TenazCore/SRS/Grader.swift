@@ -12,11 +12,11 @@ public enum Grader {
         return durationMs < recognitionGoodMs ? .good : .hard
     }
 
-    /// C, L, K, typed S: exact or accepted = Good, near miss or one small word missing = Hard, else Again.
+    /// C, L, K, typed S: exact or accepted = Good, near miss, one small word missing or other good words = Hard, else Again.
     public static func typed(_ match: MatchResult) -> Rating {
         switch match {
         case .exact, .accepted: .good
-        case .nearMiss, .missingWord: .hard
+        case .nearMiss, .missingWord, .otherWords: .hard
         case .wrong: .again
         }
     }

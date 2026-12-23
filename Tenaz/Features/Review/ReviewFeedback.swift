@@ -7,6 +7,8 @@ struct ReviewFeedback: Equatable {
     var nearMiss = false
     /// Recall phrases: the small word that was missing. Graded Hard, shown as right with that word.
     var missingWord: String?
+    /// Good English, but not what the card teaches. Graded Hard, shown as right with the target.
+    var otherWords = false
     /// Missed too often today: the card is done until tomorrow.
     var stopped = false
     /// Choice cards: the option the learner picked.
@@ -19,7 +21,7 @@ struct ReviewFeedback: Equatable {
     var combo = 0
 
     /// Right, with something to fix.
-    var almost: Bool { nearMiss || missingWord != nil }
+    var almost: Bool { nearMiss || missingWord != nil || otherWords }
 
     var backInText: String {
         if stopped { return "Back tomorrow" }

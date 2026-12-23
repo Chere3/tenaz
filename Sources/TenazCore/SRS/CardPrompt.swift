@@ -13,6 +13,8 @@ public struct CardPrompt: Equatable, Sendable {
     /// Typed cards: the target answer and other answers graded as fully right.
     public var expected: String?
     public var accepted: [String]
+    /// Good English that is not the target, graded Hard (`VocabEntry.almost`).
+    public var almost: [String] = []
 
     /// Answered by picking an option.
     public var isChoice: Bool { !options.isEmpty }
@@ -35,6 +37,12 @@ public struct CardPrompt: Equatable, Sendable {
     /// `glossPool` supplies the wrong Spanish options for recognition cards. `contextSeed` picks the
     /// cloze sentence among `cloze` and the entry's `examples` (same answer whichever is shown).
     public static func make(entry: VocabEntry, type: CardType, glossPool: [String], contextSeed: UInt64 = 0) -> CardPrompt {
+        var prompt = base(entry: entry, type: type, glossPool: glossPool, contextSeed: contextSeed)
+        prompt.almost = entry.almost ?? []
+        return prompt
+    }
+
+    private static func base(entry: VocabEntry, type: CardType, glossPool: [String], contextSeed: UInt64) -> CardPrompt {
         let seed = stableHash(entry.id)
         switch type {
         case .recognition:

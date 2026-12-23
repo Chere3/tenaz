@@ -25,6 +25,9 @@ struct GradingSignalTests {
         ("paste-it-in-the-chat", "paste into the chat", .hard),
         ("can-i-add-something-here", "can i add something?", .hard),
         ("any-questions-so-far", "any question so far?", .hard),
+        ("could-you-say-that-again", "could you repeat that?", .hard),
+        ("sounds-good-to-me", "looks good to me", .hard),
+        ("lets-get-started", "let's start", .hard),
         ("what-do-you-mean-by", "what do you mean with", .again),
         ("could-you-slow-down-a-little", "could you slow a little?", .again),
         ("paste-it-in-the-chat", "paste it", .again),
@@ -46,6 +49,12 @@ struct GradingSignalTests {
         #expect(AnswerMatcher.match(typed, prompt: try Self.prompt(id, .cloze)) == .wrong)
     }
 
+    @Test func aSynonymInAGapIsAlmostRight() throws {
+        #expect(AnswerMatcher.match("track", prompt: try Self.prompt("error-pattern-monitor", .cloze)) == .otherWords)
+        #expect(AnswerMatcher.match("big", prompt: try Self.prompt("false-friends-large", .cloze)) == .otherWords)
+        #expect(AnswerMatcher.match("make", prompt: try Self.prompt("false-friends-monitor", .collocation)) == .wrong)
+    }
+
     @Test func saysWhichWordWasMissing() throws {
         #expect(AnswerMatcher.match("paste in the chat", prompt: try Self.prompt("meeting-phrases-paste-it-in-the-chat", .recall)) == .missingWord("it"))
         #expect(AnswerMatcher.match("paste in the chat", expected: "paste it in the chat") == .wrong, "only recall cards are lenient")
@@ -53,7 +62,7 @@ struct GradingSignalTests {
 
     @Test func bundledVariantsAreValid() {
         #expect(Self.vocab.filter { $0.accepted != nil }.count >= 15)
-        for e in Self.vocab where e.accepted != nil { #expect(ContentValidator.problems(in: e) == []) }
+        for e in Self.vocab where e.accepted != nil || e.almost != nil { #expect(ContentValidator.problems(in: e) == []) }
     }
 
     // MARK: Stop and leech rules

@@ -329,6 +329,11 @@
     "tags": [
       "meetings",
       "workplace"
+    ],
+    "almost": [
+      "looks good to me",
+      "looks fine to me",
+      "sounds fine to me"
     ]
   },
   {
@@ -642,6 +647,12 @@
     "tags": [
       "meetings",
       "workplace"
+    ],
+    "almost": [
+      "could you repeat that?",
+      "could you repeat it?",
+      "can you repeat that?",
+      "can you repeat it?"
     ]
   },
   {
@@ -1117,6 +1128,12 @@
     "tags": [
       "meetings",
       "workplace"
+    ],
+    "almost": [
+      "could you speak a little slower?",
+      "could you speak a little bit slower?",
+      "could you go a little bit slower?",
+      "can you go a little bit slower?"
     ]
   },
   {
@@ -1204,6 +1221,9 @@
     "tags": [
       "meetings",
       "workplace"
+    ],
+    "almost": [
+      "let's start"
     ]
   },
   {

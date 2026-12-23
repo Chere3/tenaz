@@ -63,7 +63,7 @@ public enum Regrader {
 
     static func fingerprint(_ vocab: [VocabEntry]) -> String {
         let text = vocab.sorted { $0.id < $1.id }
-            .map { "\($0.id)|\($0.headword)|\($0.answer)|\(($0.accepted ?? []).joined(separator: "/"))|\($0.collocations.joined(separator: "/"))" }
+            .map { "\($0.id)|\($0.headword)|\($0.answer)|\(($0.accepted ?? []).joined(separator: "/"))|\(($0.almost ?? []).joined(separator: "/"))|\($0.collocations.joined(separator: "/"))" }
             .joined(separator: "\n")
         return "\(rulesVersion)-\(String(CardPrompt.stableHash(text), radix: 16))"
     }

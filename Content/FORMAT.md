@@ -29,6 +29,7 @@ The first bank was original text written for Tenaz (by Claude). New files may be
 - `tags`: from: core, verb-pattern, academic, workplace, meetings, tech, phrasal, collocation, intensifier, false-friend, linker, preposition, idiom, error-pattern.
 - Optional `examples`: extra English sentences that each contain `answer` as a whole word (same form). Cloze cards rotate between `cloze` and these (blanked at the first `answer`), a different one per review; the graded answer stays `answer`. Leave it out when there is only `example`.
 - Optional `accepted`: other ways to say the **whole headword** that are fully right for the Spanish cue ("makes sense" for "that makes sense"). Recall cards grade them Good; gap cards never use them. Only the same phrase with a natural variation belongs here, not a different phrase with a similar meaning, and never a variation in the word the entry teaches (a preposition, a tense). Contractions ("you are" / "you're") match on their own.
+- Optional `almost`: good English that fits the cue or the gap but is not what the entry teaches ("track" for "monitor", "could you repeat that?" for "could you say that again?"). Graded Hard on every typed card, and the target is shown. Never list wrong English here.
 - Optional `source`, `license`: where a converted entry came from (see "Provenance and licenses").
 
 ## Exam items: `Content/items/*.json`

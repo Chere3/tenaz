@@ -26,6 +26,7 @@ struct ReviewFeedbackHero: View {
 
     private var verdict: String {
         if let word = feedback.missingWord { return "Almost! You missed \u{201C}\(word)\u{201D}." }
+        if feedback.otherWords { return "Almost! That works, but learn this one:" }
         if feedback.correct { return feedback.nearMiss ? "Almost! Check the spelling." : "Right!" }
         return "Not quite"
     }

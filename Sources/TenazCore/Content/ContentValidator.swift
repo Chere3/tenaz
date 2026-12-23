@@ -51,6 +51,11 @@ public enum ContentValidator {
         if variants.contains("") || Set(variants).count != variants.count || variants.contains(AnswerMatcher.normalize(entry.headword)) {
             p.append("accepted variants must be non-empty, distinct and differ from headword")
         }
+        let close = (entry.almost ?? []).map(AnswerMatcher.normalize)
+        let right = Set(variants + [entry.headword, entry.answer].map(AnswerMatcher.normalize))
+        if close.contains("") || Set(close).count != close.count || !right.isDisjoint(with: close) {
+            p.append("almost answers must be non-empty, distinct and differ from the right answers")
+        }
         return p
     }
 

@@ -207,6 +207,7 @@ final class OverlayModel {
     private func fix(_ match: MatchResult?, expected: String) -> String? {
         switch match {
         case let .missingWord(word): "You missed \u{201C}\(word)\u{201D}: \(expected)"
+        case .otherWords: "That works, but learn: \(expected)"
         case .nearMiss: "Check the spelling: \(expected)"
         default: nil
         }

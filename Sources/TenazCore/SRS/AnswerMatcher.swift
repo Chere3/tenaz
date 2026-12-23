@@ -18,7 +18,10 @@ public enum AnswerMatcher {
     /// Grades a typed answer to `prompt`. Only recall cards (Spanish cue, whole phrase) get the lenient
     /// phrase rules: a gap card's blank is the grammar point, so "started" for "have started" is wrong.
     public static func match(_ typed: String, prompt: CardPrompt) -> MatchResult {
-        match(typed, expected: prompt.expected ?? "", accepted: prompt.accepted, phrase: prompt.type == .recall)
+        let result = match(typed, expected: prompt.expected ?? "", accepted: prompt.accepted, phrase: prompt.type == .recall)
+        guard result == .wrong else { return result }
+        let t = expandContractions(normalize(typed))
+        return prompt.almost.contains { expandContractions(normalize($0)) == t } ? .otherWords : .wrong
     }
 
     public static func match(_ typed: String, expected: String, accepted: [String] = [], phrase: Bool = false) -> MatchResult {

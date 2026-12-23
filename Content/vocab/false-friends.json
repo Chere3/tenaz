@@ -474,6 +474,9 @@
       "false-friend",
       "tech",
       "error-pattern"
+    ],
+    "almost": [
+      "track"
     ]
   },
   {
@@ -635,6 +638,9 @@
     "note": "Trap: 'largo' means long; large means 'grande'.",
     "tags": [
       "false-friend"
+    ],
+    "almost": [
+      "big"
     ]
   },
   {

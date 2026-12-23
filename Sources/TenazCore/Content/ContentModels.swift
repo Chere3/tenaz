@@ -20,6 +20,8 @@ public struct VocabEntry: Codable, Hashable, Identifiable, Sendable {
     public var examples: [String]? = nil
     /// Optional other ways to say the whole `headword`, graded fully right on recall cards only.
     public var accepted: [String]? = nil
+    /// Optional good English that is not what the entry teaches ("track" for "monitor"), graded Hard.
+    public var almost: [String]? = nil
     // Provenance (optional; see Content/FORMAT.md and Content/licenses.json)
     public var source: String?
     public var license: String?
