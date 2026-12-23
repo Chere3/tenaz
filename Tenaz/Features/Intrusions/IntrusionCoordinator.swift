@@ -366,6 +366,11 @@ final class IntrusionCoordinator {
                 do { try BonusStore(database: database).shown(bonus, at: Date()) } catch { NSLog("Tenaz: bonus exposure not saved: \(error)") }
             }
         }
+        if let database = env.database {
+            model.onBonusAnswered = { result in
+                do { try BonusStore(database: database).record(result) } catch { NSLog("Tenaz: bonus result not saved: \(error)") }
+            }
+        }
         visible = .overlay(model, trigger: trigger, shownAt: now)
         let deadline = now.addingTimeInterval(smokeName == nil ? 90 : 2.2)
         let stage = self.stage
@@ -597,12 +602,12 @@ final class IntrusionCoordinator {
                 return true
             }
             if event.characters == "?" { model.toggleHint(); return true }
-            if model.phase == .asking, model.current?.prompt.type == .recognition,
+            if model.phase == .asking, model.current?.prompt.isChoice == true,
                let c = event.characters, let n = Int(c), (1...4).contains(n) {
                 model.choose(n - 1)
                 return true
             }
-            if model.phase != .asking, model.current?.prompt.type == .recognition, event.keyCode == 36 { model.submit(); return true }
+            if model.phase != .asking, model.current?.prompt.isChoice == true, event.keyCode == 36 { model.submit(); return true }
         case let .gate(model, _, _):
             if isEsc, mods.isEmpty { model.escape(); return true }
             if model.phase == .confirmingSkip, event.keyCode == 36 || event.keyCode == 76 { model.cancelSkip(); return true }

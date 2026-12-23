@@ -22,6 +22,9 @@ public struct ReviewLogRecord: Codable, Equatable, Sendable, FetchableRecord, Mu
     public var surface: ReviewSurface
     public var answerText: String?
     public var appFocusOk: Bool?
+    /// The grade today's rules give an older answer, when it is better than `rating` (see `Regrader`).
+    /// `rating` is what the scheduler used and never changes.
+    public var regraded: Int?
 
     /// Builds the row for a review that turned `before` into `after`.
     public init(

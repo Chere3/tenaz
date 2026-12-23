@@ -14,6 +14,15 @@ public struct CardPrompt: Equatable, Sendable {
     public var expected: String?
     public var accepted: [String]
 
+    /// Answered by picking an option.
+    public var isChoice: Bool { !options.isEmpty }
+    /// A typed card shown as a choice (see `eased`).
+    public var isEased: Bool { isChoice && type != .recognition }
+    /// The right answer as text.
+    public var answerText: String {
+        expected ?? correctOption.flatMap { options.indices.contains($0) ? options[$0] : nil } ?? ""
+    }
+
     /// The card types a note gets at import: R/C/L (error patterns: C only), K when a collocation has a
     /// slot, and P (locked by `CardUnlock` until C or L is stable). S waits for speech (M12).
     public static func importTypes(for entry: VocabEntry, kind: NoteKind) -> [CardType] {
@@ -44,7 +53,10 @@ public struct CardPrompt: Equatable, Sendable {
             let contexts = clozeContexts(entry)
             return typed(type, contexts[Int(contextSeed % UInt64(contexts.count))], hint: entry.es, expected: entry.answer, also: [])
         case .recall:
-            return typed(type, entry.es, hint: entry.definition, expected: entry.headword, also: [entry.answer])
+            // `answer` may be an inflected form of the headword, but one word of a phrase is not the phrase.
+            let words = { (s: String) in s.split(separator: " ").count }
+            let answer = words(entry.answer) >= words(entry.headword) ? [entry.answer] : []
+            return typed(type, entry.es, hint: entry.definition, expected: entry.headword, also: answer + (entry.accepted ?? []))
         case .collocation:
             let slot = collocationSlot(entry) ?? (entry.cloze, entry.answer)
             return typed(type, slot.prompt, hint: entry.es, expected: slot.answer, also: [])
@@ -53,6 +65,50 @@ public struct CardPrompt: Equatable, Sendable {
         case .spelling:
             return typed(type, entry.headword, hint: entry.es, expected: entry.headword, also: [])
         }
+    }
+
+    /// The same card as a contrast exercise: pick the answer among look-alikes. Used after a card was
+    /// stopped or became a leech, before typing it again. On gap cards the learner's own repeated
+    /// `mistakes` come first when they contrast in form ("started" / "have started", "on" / "of"); a
+    /// different word ("big" for "large") could fit the gap too, so it is never offered as wrong.
+    /// nil when there are not two wrong options to offer.
+    public static func eased(_ full: CardPrompt, entry: VocabEntry, mistakes: [String], seed: UInt64) -> CardPrompt? {
+        guard [.cloze, .recall, .collocation].contains(full.type), let expected = full.expected else { return nil }
+        var wrong: [String] = []
+        var seen: Set<String> = [AnswerMatcher.normalize(expected)]
+        func offer(_ option: String) {
+            guard wrong.count < 3, AnswerMatcher.match(option, prompt: full) == .wrong,
+                  seen.insert(AnswerMatcher.normalize(option)).inserted else { return }
+            wrong.append(option)
+        }
+        if full.type != .recall {
+            for m in mistakes.filter({ contrasts($0, with: expected) }).prefix(2) { offer(m) }
+        }
+        if AnswerMatcher.normalize(expected) == AnswerMatcher.normalize(entry.answer) {
+            entry.distractors.forEach(offer)
+        } else if let r = wholeWordRange(of: entry.answer, in: expected) {
+            let lower = expected[r].first?.isLowercase == true
+            for d in entry.distractors { offer(expected.replacingCharacters(in: r, with: lower ? d.lowercased() : d)) }
+        }
+        guard wrong.count >= 2 else { return nil }
+        var prompt = full
+        let at = Int(seed % UInt64(wrong.count + 1))
+        prompt.options = wrong
+        prompt.options.insert(expected, at: at)
+        prompt.correctOption = at
+        return prompt
+    }
+
+    private static let prepositions: Set<String> = [
+        "about", "at", "by", "for", "from", "in", "into", "of", "off", "on", "onto", "out", "over", "to", "up", "with",
+    ]
+
+    /// The two differ in form or preposition, not in word choice.
+    private static func contrasts(_ mistake: String, with expected: String) -> Bool {
+        let a = Set(AnswerMatcher.normalize(mistake).split(separator: " ").map(String.init))
+        let b = Set(AnswerMatcher.normalize(expected).split(separator: " ").map(String.init))
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        return !a.isDisjoint(with: b) || (a.isSubset(of: prepositions) && b.isSubset(of: prepositions))
     }
 
     /// The first collocation that contains the answer (or headword) plus other words, with that part blanked.

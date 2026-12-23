@@ -2,7 +2,8 @@ import Foundation
 
 /// The review state machine (no UI, no database): serve a card, grade the answer, schedule it with
 /// FSRS + learning steps, build the log row. A card that lands in a learning step (a miss comes back
-/// in 1 min) returns within this session once it is due. The app wraps this in an `@Observable` store
+/// in 1 min) returns within this session once it is due, unless it was missed too often today
+/// (`CardRecord.missesPerDay`). An overlay batch shows each card once, so there it never returns. The app wraps this in an `@Observable` store
 /// and saves each outcome with `ReviewStore.record`.
 public struct ReviewSession: Sendable {
     /// Cards whose next step is due within this window come back in the same session.
@@ -56,21 +57,20 @@ public struct ReviewSession: Sendable {
             throw .answerDoesNotFitCard
         }
         let match: MatchResult? = if case let .typed(s) = answer {
-            AnswerMatcher.match(s, expected: item.prompt.expected ?? "", accepted: item.prompt.accepted)
+            AnswerMatcher.match(s, prompt: item.prompt)
         } else { nil }
 
+        let durationMs = AnswerClock.clamp(durationMs)
+        let day = DayBoundary.day(for: now)
         let before = item.card
         var after = before
         let scheduler = StepScheduler(desiredRetention: before.desiredRetention, steps: steps)
         after.apply(scheduler.review(before.memory, rating: rating, at: now))
+        after.countAnswer(rating, stateBefore: before.state, day: day)
 
         let inSteps = after.state == .learning || after.state == .relearning
-        let comesBack = inSteps && after.dueDate.timeIntervalSince(now) <= Self.requeueHorizon ? after.dueDate : nil
-        if comesBack != nil {
-            var back = item
-            back.card = after
-            relearn.append(back)
-        }
+        let comesBack = inSteps && !after.isStopped(on: day) && after.dueDate.timeIntervalSince(now) <= Self.requeueHorizon ? after.dueDate : nil
+        if comesBack != nil, surface != .overlay { relearn.append(item.with(card: after)) }
         current = nil
         answered += 1
 
@@ -85,7 +85,7 @@ public struct ReviewSession: Sendable {
         onEvent?(event)
         return ReviewOutcome(
             before: before, after: after, rating: rating, match: match, log: log, event: event,
-            comesBackAt: comesBack, buryDay: DayBoundary.day(for: now)
+            comesBackAt: comesBack, buryDay: day
         )
     }
 }

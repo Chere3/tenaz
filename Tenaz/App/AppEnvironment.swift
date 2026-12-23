@@ -39,6 +39,7 @@ final class AppEnvironment {
         voice = LaunchArguments.current.isAutomation ? SilentTenaVoice() : TenaVoice(helper: KokoroHelper(paths: paths))
         if let database {
             do { try ContentImporter.importVocab(content.vocab, into: database, now: Date()) } catch { NSLog("Tenaz: content import failed: \(error)") }
+            do { try Regrader.run(vocab: content.vocab, in: database) } catch { NSLog("Tenaz: regrade failed: \(error)") }
         }
     }
 }

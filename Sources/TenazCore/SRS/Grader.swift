@@ -12,11 +12,11 @@ public enum Grader {
         return durationMs < recognitionGoodMs ? .good : .hard
     }
 
-    /// C, L, K, typed S: exact or accepted = Good, near miss = Hard, else Again.
+    /// C, L, K, typed S: exact or accepted = Good, near miss or one small word missing = Hard, else Again.
     public static func typed(_ match: MatchResult) -> Rating {
         switch match {
         case .exact, .accepted: .good
-        case .nearMiss: .hard
+        case .nearMiss, .missingWord: .hard
         case .wrong: .again
         }
     }
@@ -26,8 +26,11 @@ public enum Grader {
         switch (prompt.type, answer) {
         case let (.recognition, .choice(i)):
             recognition(correct: i == prompt.correctOption, durationMs: durationMs)
+        case let (_, .choice(i)) where prompt.isEased:
+            // Picking the answer is easier than producing it, so it never counts as full recall.
+            i == prompt.correctOption ? .hard : .again
         case let (.cloze, .typed(s)), let (.recall, .typed(s)), let (.collocation, .typed(s)), let (.spelling, .typed(s)):
-            typed(AnswerMatcher.match(s, expected: prompt.expected ?? "", accepted: prompt.accepted))
+            prompt.isEased ? nil : typed(AnswerMatcher.match(s, prompt: prompt))
         case let (.production, .graded(r)), let (.spelling, .graded(r)):
             r
         default:

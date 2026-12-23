@@ -3,11 +3,13 @@ import TenazCore
 
 /// Bonus exercises in a Review session. They are not FSRS cards and send no engine event (none
 /// fits without counting as a review), so they move no XP, combo, streak count or progress bar.
-/// Showing one logs an exposure, which keeps it out of exams for 180 days.
+/// Showing one logs an exposure, which keeps it out of exams for 180 days; answering it saves a
+/// `bonus_result`.
 extension ReviewModel {
     func showBonus(_ bonus: BonusExercise, now: Date) {
         bonusDeck?.markShown(bonus, at: now)
         typed = ""
+        clock = AnswerClock(start: now)
         state.phase = .bonus(bonus, placed: [])
         refreshRemaining()
         if bonus.kind == .listen { replayBonus() }
@@ -29,6 +31,7 @@ extension ReviewModel {
     func placeChunk(_ index: Int) {
         guard case let .bonus(bonus, placed) = state.phase, bonus.kind == .order, bonus.chunks.indices.contains(index),
               !placed.contains(index) else { return }
+        clock.touch(at: .now)
         state.phase = .bonus(bonus, placed: placed + [index])
     }
 
@@ -48,13 +51,16 @@ extension ReviewModel {
     /// "I don't know": show the answer; nothing is scheduled, so it only costs the moment.
     func revealBonus() {
         guard case let .bonus(bonus, placed) = state.phase else { return }
-        settleBonus(bonus, BonusResult(correct: false, built: placed.map { bonus.chunks[$0] }))
+        settleBonus(bonus, BonusResult(correct: false, built: placed.map { bonus.chunks[$0] }), gaveUp: true)
     }
 
-    private func settleBonus(_ bonus: BonusExercise, _ result: BonusResult) {
+    private func settleBonus(_ bonus: BonusExercise, _ result: BonusResult, gaveUp: Bool = false) {
         speaker?.stop()
         let now = Date.now
         bonusAt = now
+        let given = result.chosen.map { bonus.options[$0] } ?? (result.built.isEmpty ? nil : result.built.joined(separator: " "))
+        bonusDeck?.record(BonusResultRecord(bonus, correct: result.correct, gaveUp: gaveUp, answer: given,
+                                            durationMs: clock.elapsedMs(at: now), surface: .session, at: now))
         state.phase = .bonusFeedback(bonus, result)
         guard result.correct else { return }
         timer?.cancel()

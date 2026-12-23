@@ -6,7 +6,9 @@ public enum MatchResult: Equatable, Sendable {
     case exact
     /// Same as an accepted variant.
     case accepted
-    /// One letter off in a word of 6+ letters.
+    /// One letter off in a word of 6+ letters, or only an apostrophe off in a phrase.
     case nearMiss
+    /// Recall phrases only: one small word is missing ("paste in the chat" for "paste it in the chat").
+    case missingWord(String)
     case wrong
 }

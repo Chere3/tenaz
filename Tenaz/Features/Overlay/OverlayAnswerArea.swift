@@ -9,7 +9,7 @@ struct OverlayAnswerArea: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? Tokens.Space.xs : Tokens.Space.m) {
-            if item.prompt.type == .recognition {
+            if item.prompt.isChoice {
                 OverlayChoiceGrid(options: item.prompt.options, picked: picked, correct: picked == nil ? nil : item.prompt.correctOption,
                                   compact: compact) { model.choose($0) }
             } else if model.phase == .asking {
@@ -25,11 +25,11 @@ struct OverlayAnswerArea: View {
         }
     }
 
-    /// The option they chose, once answered (recognition).
+    /// The option they chose, once answered (choice cards).
     private var picked: Int? {
         switch model.phase {
         case .correct: item.prompt.correctOption
-        case let .wrong(_, given): item.prompt.options.firstIndex(of: given)
+        case let .wrong(_, given, _): item.prompt.options.firstIndex(of: given)
         default: nil
         }
     }

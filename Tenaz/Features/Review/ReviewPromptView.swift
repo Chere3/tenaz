@@ -12,7 +12,7 @@ struct ReviewPromptView: View {
     /// The plain-words instruction, only where the prompt alone does not say what to do.
     private var instruction: String? {
         switch card.type {
-        case .cloze: nil
+        case .cloze where !card.isEased: nil
         default: card.instruction
         }
     }

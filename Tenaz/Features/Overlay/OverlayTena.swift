@@ -21,7 +21,7 @@ struct OverlayTena: View {
     private var line: String {
         switch phase {
         case .asking: "You know this one."
-        case .correct: "Yes! That's it."
+        case let .correct(_, fix): fix == nil ? "Yes! That's it." : "So close!"
         case .wrong: bonus ? "Now you know." : "We go again soon."
         case let .done(correct, total, _): correct == total ? "Perfect. Back to work!" : "Good. Back to work!"
         }

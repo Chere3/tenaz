@@ -72,7 +72,7 @@ public struct IntrusionStore: Sendable {
                 SELECT note.display FROM review_log
                 JOIN card ON card.id = review_log.cardId
                 JOIN note ON note.id = card.noteId
-                WHERE review_log.ts >= ? AND review_log.rating = 1
+                WHERE review_log.ts >= ? AND COALESCE(review_log.regraded, review_log.rating) = 1
                 GROUP BY note.id HAVING COUNT(*) >= 2
                 ORDER BY COUNT(*) DESC, MAX(review_log.ts) DESC LIMIT ?
                 """, arguments: [start, limit])

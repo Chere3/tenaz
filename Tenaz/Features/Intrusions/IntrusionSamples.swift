@@ -21,6 +21,17 @@ enum IntrusionSamples {
         return out
     }
 
+    /// The longest easier format: four whole phrases to choose from.
+    static func easedItems(_ content: ContentLibrary, now: Date = Date()) -> [SessionItem] {
+        guard let entry = content.vocab.first(where: { $0.id == "meeting-phrases-could-you-slow-down-a-little" }) else { return [] }
+        let note = NoteRecord(id: entry.id, kind: .chunk, display: entry.headword, lemma: entry.headword, glossEs: entry.es,
+                              exampleEn: entry.example, exampleEs: entry.exampleEs, cefr: entry.cefr, tags: entry.tags,
+                              mustKnow: false, source: "sample", sourceRef: entry.id)
+        var card = CardRecord(noteId: entry.id, type: .recall, desiredRetention: 0.9, now: now)
+        card.easeNext = true
+        return PromptBook(vocab: content.vocab).item(for: card, note: note).map { [$0] } ?? []
+    }
+
     static func gatePrompt(_ content: ContentLibrary) -> GatePrompt {
         let question = content.items.first { $0.id == "life-paragraphs-001" }?.prompt
             ?? "What is the first thing you did today, and how did it set the mood for the rest of your day?"

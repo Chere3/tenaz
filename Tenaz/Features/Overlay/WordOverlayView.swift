@@ -42,7 +42,7 @@ struct WordOverlayView: View {
                 if isWrong { Spacer().frame(height: Tokens.Space.xxl) } else { Spacer(minLength: Tokens.Space.m) }
                 VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
                     if !isWrong {
-                        OverlayKicker(type: item.prompt.type)
+                        OverlayKicker(type: item.prompt.type, eased: item.prompt.isEased)
                         OverlayPrompt(prompt: item.prompt)
                             .padding(.vertical, -28)
                             .id(model.index)

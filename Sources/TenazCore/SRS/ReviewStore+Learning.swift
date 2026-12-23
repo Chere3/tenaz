@@ -36,7 +36,7 @@ public extension ReviewStore {
             let noteId: String = row["noteId"]
             let type: String = row["type"]
             guard type == "L" || !hasRecall.contains(noteId) else { continue }
-            let recent = try Int.fetchAll(db, sql: "SELECT rating FROM review_log WHERE cardId = ? ORDER BY ts DESC LIMIT ?",
+            let recent = try Int.fetchAll(db, sql: "SELECT COALESCE(regraded, rating) FROM review_log WHERE cardId = ? ORDER BY ts DESC LIMIT ?",
                                           arguments: [row["id"] as String, stages.mastered.lastCorrectRecalls])
             let correct = recent.count(where: { $0 != Rating.again.rawValue })
             if stages.isMastered(stabilityDays: row["stability"], lastRecallsCorrect: correct) { mastered += 1 }

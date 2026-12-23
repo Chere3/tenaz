@@ -21,6 +21,14 @@ public struct PromptBook: Sendable {
 
     public func entry(for note: NoteRecord) -> VocabEntry? { entries[note.sourceRef] }
 
+    /// The card's session item, with its easier format when it has one. `mistakes` are the learner's
+    /// repeated wrong answers on it, most frequent first.
+    public func item(for card: CardRecord, note: NoteRecord, mistakes: [String] = []) -> SessionItem? {
+        guard let entry = entry(for: note), let prompt = prompt(for: card, note: note) else { return nil }
+        let eased = CardPrompt.eased(prompt, entry: entry, mistakes: mistakes, seed: CardPrompt.contextSeed(for: card))
+        return SessionItem(card: card, note: note, prompt: prompt, eased: eased)
+    }
+
     /// nil when the note's entry is no longer bundled.
     public func prompt(for card: CardRecord, note: NoteRecord) -> CardPrompt? {
         guard let entry = entry(for: note) else { return nil }

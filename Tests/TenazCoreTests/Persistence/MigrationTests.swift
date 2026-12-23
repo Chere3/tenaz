@@ -14,8 +14,8 @@ struct MigrationTests {
         let fresh = try TenazDatabase.inMemory()
         try fresh.reader.read { (db: Database) throws in
             #expect(try columns(db, "note") == ["id", "kind", "display", "lemma", "glossEs", "exampleEn", "exampleEs", "cefr", "freqRank", "tags", "mustKnow", "source", "sourceRef", "suspended"])
-            #expect(try columns(db, "card") == ["id", "noteId", "type", "state", "step", "due", "stability", "difficulty", "reps", "lapses", "lastReview", "desiredRetention", "leech", "buriedUntilDay"])
-            #expect(try columns(db, "review_log") == ["id", "cardId", "ts", "rating", "stateBefore", "stateAfter", "sBefore", "sAfter", "dBefore", "dAfter", "elapsedDays", "scheduledDays", "durationMs", "inputMode", "surface", "answerText", "appFocusOk"])
+            #expect(try columns(db, "card") == ["id", "noteId", "type", "state", "step", "due", "stability", "difficulty", "reps", "lapses", "lastReview", "desiredRetention", "leech", "buriedUntilDay", "misses", "missesToday", "missDay", "easeNext"])
+            #expect(try columns(db, "review_log") == ["id", "cardId", "ts", "rating", "stateBefore", "stateAfter", "sBefore", "sAfter", "dBefore", "dAfter", "elapsedDays", "scheduledDays", "durationMs", "inputMode", "surface", "answerText", "appFocusOk", "regraded"])
         }
 
         // Upgrade: a database that only has v1, with data, then the full migrator.

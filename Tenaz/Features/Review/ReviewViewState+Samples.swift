@@ -37,6 +37,29 @@ extension ReviewViewState {
         progress: ReviewProgress(answered: 8, correct: 6, remaining: 7, xp: 76, combo: 0, correctToday: 6)
     )
 
+    static let phraseCard = ReviewCardModel(
+        id: "meeting-phrases-paste-it-in-the-chat:L", type: .recall, text: "pegarlo en el chat", hint: "to put a link or text into the meeting chat",
+        expected: "paste it in the chat", headword: "paste it in the chat", exampleEn: "Could you paste the link in the chat?",
+        exampleEs: "¿Podrías pegar el enlace en el chat?", gloss: "pegarlo en el chat"
+    )
+
+    static let almost = ReviewViewState(
+        phase: .feedback(phraseCard, ReviewFeedback(correct: true, missingWord: "it", typed: "paste in the chat", xp: 8, backIn: 330, combo: 2)),
+        progress: ReviewProgress(answered: 7, correct: 6, remaining: 7, xp: 76, combo: 2, correctToday: 6)
+    )
+
+    static let stopped = ReviewViewState(
+        phase: .feedback(recallCard, ReviewFeedback(correct: false, stopped: true, typed: "asume", xp: 0, combo: 0)),
+        progress: ReviewProgress(answered: 8, correct: 6, remaining: 6, xp: 76, combo: 0, correctToday: 6)
+    )
+
+    static let eased = ReviewViewState(phase: .question(ReviewCardModel(
+        id: "error-pattern-have-started:C", type: .cloze, text: "Since I joined the new team, I ____ having meetings in English.",
+        hint: "he empezado a", options: ["started", "start", "have started", "am start"], correctOption: 2, expected: "have started",
+        headword: "have started (a recent change)", exampleEn: "Since I joined the new team, I have started having meetings in English.",
+        exampleEs: "Desde que entré al nuevo equipo, he empezado a tener reuniones en inglés.", gloss: "he empezado a"
+    )), progress: sampleProgress)
+
     static let waiting = ReviewViewState(phase: .waiting(until: SnapshotFixtures.morning.addingTimeInterval(42)),
                                          progress: ReviewProgress(answered: 10, correct: 8, remaining: 2, xp: 98, combo: 2, correctToday: 8))
 

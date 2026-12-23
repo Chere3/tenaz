@@ -18,7 +18,7 @@ struct WordStickerView: View {
                 Spacer(minLength: 0)
             } else if let item = model.current {
                 HStack(alignment: .firstTextBaseline) {
-                    OverlayKicker(type: item.prompt.type, compact: true)
+                    OverlayKicker(type: item.prompt.type, eased: item.prompt.isEased, compact: true)
                     Spacer()
                     OverlayHint(hint: item.prompt.hint, shown: model.showHint, compact: true, toggle: model.toggleHint)
                 }

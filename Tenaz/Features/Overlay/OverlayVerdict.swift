@@ -13,18 +13,27 @@ struct OverlayVerdict: View {
 
     var body: some View {
         switch phase {
-        case let .correct(xp):
-            HStack(spacing: Tokens.Space.s) {
-                Label(bonus ? "Right" : "Remembered", systemImage: "checkmark.circle.fill")
-                    .font(compact ? Typography.display(18) : Typography.displayM)
-                    .foregroundStyle(Tokens.ink)
-                if !bonus || xp > 0 {
-                    Text("+\(xp) XP")
-                        .font(Typography.numeric(compact ? 14 : 22))
+        case let .correct(xp, fix):
+            VStack(alignment: .leading, spacing: Tokens.Space.xs) {
+                HStack(spacing: Tokens.Space.s) {
+                    Label(bonus ? "Right" : (fix == nil ? "Remembered" : "Almost"), systemImage: "checkmark.circle.fill")
+                        .font(compact ? Typography.display(18) : Typography.displayM)
                         .foregroundStyle(Tokens.ink)
+                    if !bonus || xp > 0 {
+                        Text("+\(xp) XP")
+                            .font(Typography.numeric(compact ? 14 : 22))
+                            .foregroundStyle(Tokens.ink)
+                    }
+                }
+                if let fix {
+                    Text(fix)
+                        .font(.system(size: compact ? 13 : 26, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Tokens.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 }
             }
-        case let .wrong(expected, given):
+        case let .wrong(expected, given, back):
             VStack(alignment: .leading, spacing: compact ? 2 : Tokens.Space.xs) {
                 HStack(spacing: Tokens.Space.s) {
                     Text(givenLabel)
@@ -42,7 +51,7 @@ struct OverlayVerdict: View {
                     .lineLimit(bonus ? 2 : 1)
                     .minimumScaleFactor(0.3)
                 if !bonus {
-                    Label("Back in 1 min", systemImage: "arrow.uturn.backward")
+                    Label(back, systemImage: "arrow.uturn.backward")
                         .font(.system(size: compact ? 12 : 18, weight: .semibold, design: .rounded))
                         .foregroundStyle(Tokens.ink)
                 }

@@ -68,7 +68,8 @@ enum TodayLoader {
             try Row.fetchOne(db, sql: """
             SELECT COUNT(*) AS n, MIN(card.due) AS first FROM card JOIN note ON note.id = card.noteId
             WHERE card.state IN ('learning', 'relearning') AND card.due > ? AND card.due < ? AND note.suspended = 0
-            """, arguments: [now.unixMilliseconds, end.unixMilliseconds])
+              AND COALESCE(card.buriedUntilDay, 0) < ?
+            """, arguments: [now.unixMilliseconds, end.unixMilliseconds, DayBoundary.day(for: now)])
         }
         guard let row, let first: Int64 = row["first"], let count: Int = row["n"], count > 0 else { return nil }
         return TodayComingBack(count: count, at: Date(unixMilliseconds: first))

@@ -43,6 +43,10 @@ final class BonusDeck {
         do { try store?.shown(exercise, at: date) } catch { NSLog("Tenaz: bonus exposure not saved: \(error)") }
     }
 
+    func record(_ result: BonusResultRecord) {
+        do { try store?.record(result) } catch { NSLog("Tenaz: bonus result not saved: \(error)") }
+    }
+
     private func isCached(_ text: String, _ voice: String?) -> Bool {
         let key = "\(voice ?? "")|\(text)"
         if let known = cachedLines[key] { return known }

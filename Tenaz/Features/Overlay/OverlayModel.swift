@@ -34,6 +34,8 @@ final class OverlayModel {
     private(set) var placed: [Int] = []
     /// The bonus slot reached the screen (the coordinator logs the exposure).
     var onBonusShown: (BonusExercise) -> Void = { _ in }
+    /// The bonus was answered (the coordinator saves the result).
+    var onBonusAnswered: (BonusResultRecord) -> Void = { _ in }
     private let speaker: ExamSpeaking?
 
     private var session: ReviewSession
@@ -91,7 +93,7 @@ final class OverlayModel {
                 let built = placed.map { bonus.chunks[$0] }
                 return gradeBonus(bonus, correct: bonus.isCorrect(order: built), given: built.joined(separator: " "))
             }
-            guard inputGuard.acceptsSubmit(at: now), let item = current, item.prompt.type != .recognition else { return }
+            guard inputGuard.acceptsSubmit(at: now), let item = current, !item.prompt.isChoice else { return }
             let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !typed.isEmpty else { return }
             grade(.typed(typed), given: typed, item: item, mode: .typed, now: now)
@@ -99,13 +101,13 @@ final class OverlayModel {
         }
     }
 
-    /// 1-4 or a click on a recognition option.
+    /// 1-4 or a click on an option.
     func choose(_ option: Int, now: Date = Date()) {
         if let bonus = currentBonus {
             guard phase == .asking, inputGuard.acceptsSubmit(at: now), bonus.isChoice, bonus.options.indices.contains(option) else { return }
             return gradeBonus(bonus, correct: bonus.isCorrect(choice: option), given: bonus.options[option])
         }
-        guard phase == .asking, inputGuard.acceptsSubmit(at: now), let item = current, item.prompt.type == .recognition,
+        guard phase == .asking, inputGuard.acceptsSubmit(at: now), let item = current, item.prompt.isChoice,
               item.prompt.options.indices.contains(option) else { return }
         grade(.choice(option), given: item.prompt.options[option], item: item, mode: .choice, now: now)
     }
@@ -134,6 +136,9 @@ final class OverlayModel {
     private func gradeBonus(_ bonus: BonusExercise, correct: Bool, given: String) {
         speaker?.stop()
         answeredAny = true
+        let now = Date()
+        onBonusAnswered(BonusResultRecord(bonus, correct: correct, answer: given, durationMs: Int(now.timeIntervalSince(questionShownAt) * 1000),
+                                          surface: .overlay, at: now))
         if correct {
             correctCount += 1
             phase = .correct(xp: 0)
@@ -188,13 +193,29 @@ final class OverlayModel {
             correctCount += 1
             let xp = fx?.xp ?? 0
             xpTotal += xp
-            phase = .correct(xp: xp)
-            scheduleAdvance(after: .milliseconds(850))
+            let fix = fix(outcome.match, expected: item.prompt.answerText)
+            phase = .correct(xp: xp, fix: fix)
+            scheduleAdvance(after: fix == nil ? .milliseconds(850) : .milliseconds(2800))
         } else {
             failedCardIds.insert(item.card.id)
-            phase = .wrong(expected: item.prompt.expected ?? item.prompt.correctOption.map { item.prompt.options[$0] } ?? "", given: given)
+            phase = .wrong(expected: item.prompt.answerText, given: given, back: back(outcome, now: now))
             scheduleAdvance(after: .seconds(4))
         }
+    }
+
+    /// What to correct in an almost right answer, or nil.
+    private func fix(_ match: MatchResult?, expected: String) -> String? {
+        switch match {
+        case let .missingWord(word): "You missed \u{201C}\(word)\u{201D}: \(expected)"
+        case .nearMiss: "Check the spelling: \(expected)"
+        default: nil
+        }
+    }
+
+    private func back(_ outcome: ReviewOutcome, now: Date) -> String {
+        if outcome.after.isStopped(on: outcome.buryDay) { return "Enough for today, back tomorrow" }
+        guard let at = outcome.comesBackAt else { return "Back later" }
+        return "Back in \(max(1, Int((at.timeIntervalSince(now) / 60).rounded()))) min"
     }
 
     private func scheduleAdvance(after delay: Duration) {

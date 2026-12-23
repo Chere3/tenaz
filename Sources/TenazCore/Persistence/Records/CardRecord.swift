@@ -20,9 +20,19 @@ public struct CardRecord: Codable, Equatable, Sendable, FetchableRecord, Persist
     public var desiredRetention: Double
     public var leech: Bool
     public var buriedUntilDay: Int?
+    /// Misses in any state since the card was last remembered from review (corrected grades).
+    public var misses = 0
+    /// Misses on `missDay` (`yyyymmdd` learning day), across sessions and overlays.
+    public var missesToday = 0
+    public var missDay: Int?
+    /// Show the easier format (`CardPrompt.eased`) before asking to type it again.
+    public var easeNext = false
 
-    /// Lapses at which a card is flagged as a leech (PLAN F3).
-    public static let leechLapses = 6
+    /// Misses at which a card is a leech. FSRS lapses only count misses after graduating, so a card
+    /// that never leaves its learning steps would never be caught by them.
+    public static let leechMisses = 8
+    /// Misses in one day that stop the card until tomorrow.
+    public static let missesPerDay = 3
 
     public static func id(noteId: String, type: CardType) -> String { "\(noteId):\(type.rawValue)" }
 
@@ -64,8 +74,31 @@ public struct CardRecord: Codable, Equatable, Sendable, FetchableRecord, Persist
         reps = m.reps
         lapses = m.lapses
         lastReview = m.lastReview?.unixMilliseconds
-        if lapses >= Self.leechLapses { leech = true }
     }
+
+    /// The stop and leech rules, after an answer that found the card in `stateBefore`. Three misses in a
+    /// day bury the card until tomorrow; a stopped card or a leech comes back in the easier format until
+    /// one right answer. A Good from review (remembered a day or more later) clears the leech.
+    public mutating func countAnswer(_ rating: Rating, stateBefore: CardStatus, day: Int) {
+        if missDay != day { missesToday = 0 }
+        missDay = day
+        guard rating == .again else {
+            easeNext = false
+            if rating != .hard, stateBefore == .review {
+                misses = 0
+                leech = false
+            }
+            return
+        }
+        misses += 1
+        missesToday += 1
+        if misses >= Self.leechMisses { leech = true }
+        if missesToday >= Self.missesPerDay { buriedUntilDay = max(buriedUntilDay ?? 0, day) }
+        if leech || missesToday >= Self.missesPerDay { easeNext = true }
+    }
+
+    /// Missed too often on `day`: not shown again until the next learning day.
+    public func isStopped(on day: Int) -> Bool { missDay == day && missesToday >= Self.missesPerDay }
 
     public var dueDate: Date { Date(unixMilliseconds: due) }
 }

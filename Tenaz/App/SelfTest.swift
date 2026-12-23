@@ -79,7 +79,7 @@ enum SelfTest {
                 case .production: .graded(miss ? .again : .good)
                 default: .typed(miss ? "zzz" : item.prompt.expected ?? "")
                 }
-                let mode: InputMode = item.prompt.type == .recognition ? .choice : .typed
+                let mode: InputMode = item.prompt.isChoice ? .choice : .typed
                 let outcome = try session.submit(answer, durationMs: 3000, inputMode: mode, at: now)
                 try store.record(outcome)
                 print("\(item.card.id) \(outcome.rating) -> \(outcome.after.state.rawValue)")

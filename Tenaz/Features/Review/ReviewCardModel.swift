@@ -44,11 +44,14 @@ struct ReviewCardModel: Equatable, Identifiable {
         return expected ?? headword
     }
 
-    var isChoice: Bool { type == .recognition }
+    var isChoice: Bool { !options.isEmpty }
+    /// A typed card shown as a choice, after too many misses (`CardPrompt.eased`).
+    var isEased: Bool { isChoice && type != .recognition }
 
     /// The instruction above the card, in plain words.
     var instruction: String {
-        switch type {
+        if isEased { return "Which one is right?" }
+        return switch type {
         case .recognition: "What does it mean?"
         case .cloze: "Fill the gap"
         case .recall: "Say it in English"

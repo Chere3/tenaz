@@ -119,7 +119,7 @@ struct OverlayBonusAnswer: View {
     private var picked: Int? {
         switch model.phase {
         case .correct: bonus.correctOption
-        case let .wrong(_, given): bonus.options.firstIndex(of: given)
+        case let .wrong(_, given, _): bonus.options.firstIndex(of: given)
         default: nil
         }
     }

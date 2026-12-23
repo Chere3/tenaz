@@ -10,7 +10,7 @@ struct ReviewFeedbackHero: View {
     let next: () -> Void
 
     /// The word itself: the English headword for meaning cards, the expected answer otherwise.
-    private var word: String { card.isChoice ? card.headword : card.answerText }
+    private var word: String { card.type == .recognition ? card.headword : card.answerText }
 
     private var wordSize: CGFloat {
         switch word.count {
@@ -22,9 +22,10 @@ struct ReviewFeedbackHero: View {
     }
 
     /// What the word means, under it (meaning cards show the right option).
-    private var meaning: String { card.isChoice ? card.answerText : card.gloss }
+    private var meaning: String { card.type == .recognition ? card.answerText : card.gloss }
 
     private var verdict: String {
+        if let word = feedback.missingWord { return "Almost! You missed \u{201C}\(word)\u{201D}." }
         if feedback.correct { return feedback.nearMiss ? "Almost! Check the spelling." : "Right!" }
         return "Not quite"
     }
@@ -38,13 +39,14 @@ struct ReviewFeedbackHero: View {
 
     /// "again in 1 min", from the model's `backIn`.
     private var again: String {
+        if feedback.stopped { return "enough for today, back tomorrow" }
         guard let backIn = feedback.backIn else { return "again later" }
         return "again in \(max(1, Int((backIn / 60).rounded()))) min"
     }
 
     /// What the learner picked or typed, when it was wrong.
     private var mistake: String? {
-        if feedback.correct && !feedback.nearMiss { return nil }
+        if feedback.correct && !feedback.almost { return nil }
         if let chosen = feedback.chosenOption, card.options.indices.contains(chosen) { return card.options[chosen] }
         return feedback.typed.isEmpty ? nil : feedback.typed
     }

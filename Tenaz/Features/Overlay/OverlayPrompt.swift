@@ -18,7 +18,8 @@ struct OverlayPrompt: View {
                 .fixedSize(horizontal: false, vertical: true)
         case .recall:
             Text(prompt.text)
-                .font(Typography.display(compact ? 32 : 112))
+                // A long cue wraps: smaller, so its second line stays clear of the hint and Tena.
+                .font(Typography.display(compact ? 32 : (prompt.text.count > 22 ? 68 : 112)))
                 .foregroundStyle(Tokens.ink)
                 .lineLimit(compact ? 1 : 2)
                 .minimumScaleFactor(0.4)

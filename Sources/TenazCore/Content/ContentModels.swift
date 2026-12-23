@@ -18,6 +18,8 @@ public struct VocabEntry: Codable, Hashable, Identifiable, Sendable {
     public var tags: [String]
     /// Optional extra sentences that contain `answer`; cloze cards rotate through them and `cloze`.
     public var examples: [String]? = nil
+    /// Optional other ways to say the whole `headword`, graded fully right on recall cards only.
+    public var accepted: [String]? = nil
     // Provenance (optional; see Content/FORMAT.md and Content/licenses.json)
     public var source: String?
     public var license: String?

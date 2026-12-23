@@ -29,7 +29,7 @@ public struct WeeklyReviewStore: Sendable {
                 return (row["id"], row["noteId"], type)
             }
             let primary = MasteryHistory.primaryCards(cards)
-            let reviews = try Row.fetchAll(db, sql: "SELECT cardId, ts, rating, sAfter FROM review_log ORDER BY ts").map {
+            let reviews = try Row.fetchAll(db, sql: "SELECT cardId, ts, COALESCE(regraded, rating) AS rating, sAfter FROM review_log ORDER BY ts").map {
                 MasteryHistory.Review(cardId: $0["cardId"], ts: $0["ts"], rating: $0["rating"], stability: $0["sAfter"])
             }
             let series = MasteryHistory.series(primary: primary, reviews: reviews,

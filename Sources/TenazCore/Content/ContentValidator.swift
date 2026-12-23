@@ -47,6 +47,10 @@ public enum ContentValidator {
         for e in entry.examples ?? [] where CardPrompt.clozeBlank(e, answer: entry.answer) == nil {
             p.append("examples entry lacks answer \"\(entry.answer)\" as a whole word: \(e)")
         }
+        let variants = (entry.accepted ?? []).map(AnswerMatcher.normalize)
+        if variants.contains("") || Set(variants).count != variants.count || variants.contains(AnswerMatcher.normalize(entry.headword)) {
+            p.append("accepted variants must be non-empty, distinct and differ from headword")
+        }
         return p
     }
 

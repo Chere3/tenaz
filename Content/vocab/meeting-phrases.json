@@ -199,6 +199,10 @@
     "exampleEs": "Tiene sentido, así que probémoslo primero con usuarios reales.",
     "cloze": "That ____ sense, so let's test it with real users first.",
     "answer": "makes",
+    "accepted": [
+      "makes sense",
+      "it makes sense"
+    ],
     "distractors": [
       "does",
       "takes",
@@ -307,6 +311,10 @@
     "exampleEs": "¿El jueves a las diez? Me parece bien.",
     "cloze": "Thursday at ten? ____ good to me.",
     "answer": "Sounds",
+    "accepted": [
+      "that sounds good to me",
+      "it sounds good to me"
+    ],
     "distractors": [
       "Hears",
       "Smells",
@@ -388,6 +396,9 @@
     "exampleEs": "¿Podríamos verlo de otra forma? Quizá no necesitamos una herramienta nueva.",
     "cloze": "Could we look at it ____ way? Maybe we don't need a new tool.",
     "answer": "another",
+    "accepted": [
+      "can we look at it another way?"
+    ],
     "distractors": [
       "other",
       "others",
@@ -496,6 +507,10 @@
     "exampleEs": "¿Puedo añadir algo aquí? Los datos del mes pasado cuentan otra historia.",
     "cloze": "Can I ____ something here? The data from last month tells a different story.",
     "answer": "add",
+    "accepted": [
+      "could I add something here?",
+      "may I add something here?"
+    ],
     "distractors": [
       "sell",
       "hide",
@@ -550,6 +565,10 @@
     "exampleEs": "Perdón, ¿me dejas terminar mi idea? Ya casi acabo.",
     "cloze": "Sorry, may I ____ my point? I'm almost done.",
     "answer": "finish",
+    "accepted": [
+      "can I finish my point?",
+      "could I finish my point?"
+    ],
     "distractors": [
       "fill",
       "fix",
@@ -604,6 +623,11 @@
     "exampleEs": "Perdón, la conexión está mal. ¿Podrías repetirlo?",
     "cloze": "Sorry, the connection is bad. Could you say that ____?",
     "answer": "again",
+    "accepted": [
+      "can you say that again?",
+      "could you say it again?",
+      "can you say it again?"
+    ],
     "distractors": [
       "away",
       "aside",
@@ -685,6 +709,9 @@
     "exampleEs": "Déjame decirlo de otra forma: necesitamos un responsable para cada tarea.",
     "cloze": "Let me ____ that: we need one owner for each task.",
     "answer": "rephrase",
+    "accepted": [
+      "let me rephrase it"
+    ],
     "distractors": [
       "replace",
       "refund",
@@ -712,6 +739,9 @@
     "exampleEs": "Es un cambio grande. Déjame pensarlo y te respondo mañana.",
     "cloze": "That's a big change. Let me ____ about that and reply tomorrow.",
     "answer": "think",
+    "accepted": [
+      "let me think about it"
+    ],
     "distractors": [
       "thank",
       "sink",
@@ -901,6 +931,10 @@
     "exampleEs": "Esa es la primera parte. ¿Alguna pregunta hasta ahora?",
     "cloze": "That's the first part. Any questions so ____?",
     "answer": "far",
+    "accepted": [
+      "are there any questions so far?",
+      "do you have any questions so far?"
+    ],
     "distractors": [
       "near",
       "late",
@@ -1063,6 +1097,12 @@
     "exampleEs": "¿Podrías hablar un poco más despacio? Mi inglés es mejor a un ritmo más tranquilo.",
     "cloze": "Could you ____ down a little? My English is better at a calmer speed.",
     "answer": "slow",
+    "accepted": [
+      "can you slow down a little?",
+      "could you slow down a bit?",
+      "can you slow down a bit?",
+      "could you slow down a little bit?"
+    ],
     "distractors": [
       "slip",
       "glow",
@@ -1090,6 +1130,9 @@
     "exampleEs": "No puedo seguir los números. ¿Podrías compartir tu pantalla?",
     "cloze": "I can't follow the numbers. Could you ____ your screen?",
     "answer": "share",
+    "accepted": [
+      "can you share your screen?"
+    ],
     "distractors": [
       "shave",
       "shake",
@@ -1117,6 +1160,9 @@
     "exampleEs": "¿Podrías pegar el enlace en el chat?",
     "cloze": "Could you ____ the link in the chat?",
     "answer": "paste",
+    "accepted": [
+      "paste it into the chat"
+    ],
     "distractors": [
       "taste",
       "waste",
@@ -1171,6 +1217,10 @@
     "exampleEs": "¿Todos ven mi pantalla? Estoy compartiendo el roadmap.",
     "cloze": "Can everyone ____ my screen? I'm sharing the roadmap.",
     "answer": "see",
+    "accepted": [
+      "can everybody see my screen?",
+      "could everyone see my screen?"
+    ],
     "distractors": [
       "say",
       "sew",
@@ -1225,6 +1275,11 @@
     "exampleEs": "Movamos la demo al jueves. ¿A todos les funciona?",
     "cloze": "Let's move the demo to Thursday. Does that ____ for everyone?",
     "answer": "work",
+    "accepted": [
+      "does this work for everyone?",
+      "does it work for everyone?",
+      "does that work for everybody?"
+    ],
     "distractors": [
       "walk",
       "wash",
@@ -1279,6 +1334,10 @@
     "exampleEs": "Buena idea, pero ¿lo dejamos pendiente hasta el próximo sprint?",
     "cloze": "Good idea, but can we put a ____ in that until the next sprint?",
     "answer": "pin",
+    "accepted": [
+      "could we put a pin in that?",
+      "can we put a pin in it?"
+    ],
     "distractors": [
       "pen",
       "pan",
@@ -1306,6 +1365,9 @@
     "exampleEs": "Seré breve porque ya casi no tenemos tiempo.",
     "cloze": "I'll keep it ____ because we're almost out of time.",
     "answer": "short",
+    "accepted": [
+      "I'll keep this short"
+    ],
     "distractors": [
       "shy",
       "sharp",
@@ -1360,6 +1422,9 @@
     "exampleEs": "No estoy seguro de entender. ¿Me puedes dar un ejemplo?",
     "cloze": "I'm not sure I follow. Could you give me an ____?",
     "answer": "example",
+    "accepted": [
+      "can you give me an example?"
+    ],
     "distractors": [
       "exam",
       "exit",

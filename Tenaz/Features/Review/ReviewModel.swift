@@ -7,13 +7,14 @@ import TenazCore
 @Observable
 final class ReviewModel {
     var state = ReviewViewState(phase: .loading)
-    var typed = ""
+    var typed = "" { didSet { clock.touch(at: .now) } }
     /// Called when the session ends with answers (refresh Today) or with none (leave the screen).
     @ObservationIgnored var onFinish: (_ answered: Int) -> Void = { _ in }
 
     @ObservationIgnored private let env: AppEnvironment
     @ObservationIgnored private var session: ReviewSession?
-    @ObservationIgnored private var shownAt = Date.now
+    /// Time on the exercise on screen, without the time away from it.
+    @ObservationIgnored var clock = AnswerClock(start: .now)
     @ObservationIgnored private var feedbackAt = Date.distantPast
     @ObservationIgnored private var failed: Set<String> = []
     @ObservationIgnored private var bestCombo = 0
@@ -34,6 +35,8 @@ final class ReviewModel {
     static let advanceDebounce: TimeInterval = 0.25
     /// A right answer moves on by itself after this long (tier S feedback stays under 1.2 s).
     static let autoAdvance: Duration = .milliseconds(1100)
+    /// Almost right: long enough to read what was missing.
+    static let almostAdvance: Duration = .milliseconds(2800)
 
     init(env: AppEnvironment) {
         self.env = env
@@ -100,7 +103,7 @@ final class ReviewModel {
             pending = nil
             cadence.cardShown()
             typed = ""
-            shownAt = now
+            clock = AnswerClock(start: now)
             state.phase = .question(ReviewCardModel(item))
             refreshRemaining()
         } else if let back = current.nextReturn {
@@ -150,7 +153,7 @@ final class ReviewModel {
         if case .bonus = state.phase { return revealBonus() }
         guard case let .question(card) = state.phase else { return }
         switch card.type {
-        case .recognition: answer(.choice(-1), mode: .choice, card: card, chosen: nil)
+        case _ where card.isChoice: answer(.choice(-1), mode: .choice, card: card, chosen: nil)
         case .production: answer(.graded(.again), mode: .typed, card: card)
         default: answer(.typed(""), mode: .typed, card: card)
         }
@@ -186,7 +189,7 @@ final class ReviewModel {
     private func answer(_ answer: ReviewAnswer, mode: InputMode, card: ReviewCardModel, chosen: Int? = nil, typedText: String = "") {
         guard var current = session else { return }
         let now = Date.now
-        let duration = max(0, Int(now.timeIntervalSince(shownAt) * 1000))
+        let duration = clock.elapsedMs(at: now)
         let outcome: ReviewOutcome
         do {
             outcome = try current.submit(answer, durationMs: duration, inputMode: mode, at: now)
@@ -233,17 +236,19 @@ final class ReviewModel {
         state.progress = progress
         refreshRemaining()
 
-        let feedback = ReviewFeedback(correct: correct, nearMiss: outcome.match == .nearMiss, chosenOption: chosen, typed: typedText, xp: xp,
+        var feedback = ReviewFeedback(correct: correct, nearMiss: outcome.match == .nearMiss, chosenOption: chosen, typed: typedText, xp: xp,
                                       backIn: outcome.comesBackAt.map { $0.timeIntervalSince(now) }, combo: progress.combo)
+        if case let .missingWord(word) = outcome.match { feedback.missingWord = word }
+        feedback.stopped = outcome.after.isStopped(on: outcome.buryDay)
         state.phase = .feedback(card, feedback)
         feedbackAt = now
-        if correct { scheduleAutoAdvance(cardId: card.id, at: now) }
+        if correct { scheduleAutoAdvance(cardId: card.id, at: now, after: feedback.almost ? Self.almostAdvance : Self.autoAdvance) }
     }
 
-    private func scheduleAutoAdvance(cardId: String, at shown: Date) {
+    private func scheduleAutoAdvance(cardId: String, at shown: Date, after delay: Duration) {
         timer?.cancel()
         timer = Task { [weak self] in
-            try? await Task.sleep(for: Self.autoAdvance)
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self, case let .feedback(card, _) = state.phase,
                   card.id == cardId, feedbackAt == shown else { return }
             next()

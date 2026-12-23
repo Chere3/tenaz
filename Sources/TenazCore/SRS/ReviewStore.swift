@@ -39,10 +39,24 @@ public struct ReviewStore: Sendable {
         book: PromptBook, surface: ReviewSurface, now: Date, limits: QueueLimits = .standard,
         onEvent: (@Sendable (ReviewEvent) -> Void)? = nil
     ) throws -> ReviewSession {
-        let items = try todaySet(now: now, limits: limits).compactMap { pair in
-            book.prompt(for: pair.card, note: pair.note).map { SessionItem(card: pair.card, note: pair.note, prompt: $0) }
-        }
+        let set = try todaySet(now: now, limits: limits)
+        let mistakes = try repeatedMistakes(cardIds: set.map(\.card.id))
+        let items = set.compactMap { book.item(for: $0.card, note: $0.note, mistakes: mistakes[$0.card.id] ?? []) }
         return ReviewSession(items: items, surface: surface, onEvent: onEvent)
+    }
+
+    /// Wrong typed answers given at least twice, per card, most frequent first.
+    func repeatedMistakes(cardIds: [String]) throws -> [String: [String]] {
+        guard !cardIds.isEmpty else { return [:] }
+        return try database.reader.read { db in
+            let marks = databaseQuestionMarks(count: cardIds.count)
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT cardId, LOWER(answerText) AS answer FROM review_log
+                WHERE cardId IN (\(marks)) AND inputMode = 'typed' AND COALESCE(regraded, rating) = 1 AND answerText != ''
+                GROUP BY cardId, answer HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, answer
+                """, arguments: StatementArguments(cardIds))
+            return rows.reduce(into: [:]) { $0[$1["cardId"], default: []].append($1["answer"]) }
+        }
     }
 
     /// Saves the card, appends the log row and buries the note's other cards for the rest of the day.

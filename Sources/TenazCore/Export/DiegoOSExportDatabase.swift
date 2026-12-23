@@ -7,12 +7,12 @@ import GRDB
 /// migrating, fails with an error and the next hourly run tries again.
 enum DiegoOSExportDatabase {
     /// The migrations that create every table and column the export reads.
-    static let requiredMigrations = ["v1_base", "v2_scheduling", "v2_gamification", "exams_v1"]
+    static let requiredMigrations = ["v1_base", "v2_scheduling", "v2_gamification", "exams_v1", GradingSchema.migration]
 
     /// The subset of the schema the export reads (like `TivraReader.expectedSchema`).
     static let requiredColumns: [String: [String]] = [
         "review_log": ["id", "ts", "cardId", "rating", "stateBefore", "stateAfter", "durationMs", "inputMode", "surface",
-                       "elapsedDays", "scheduledDays", "appFocusOk"],
+                       "elapsedDays", "scheduledDays", "appFocusOk", "regraded"],
         "intrusion_log": ["id", "ts", "surface", "trigger", "decision", "reason", "outcome", "durationMs"],
         "exam_attempt": ["id", "kind", "startedAt", "endedAt", "status"],
         "exam_response": ["attemptId", "skill", "scoreRaw", "scoreMax", "scoreSource"],

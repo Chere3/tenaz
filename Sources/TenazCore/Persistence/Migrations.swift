@@ -19,6 +19,7 @@ enum Migrations {
         PracticeSchema.register(&m)
         ConversationSchema.register(&m)
         PronunciationSchema.register(&m)
+        GradingSchema.register(&m)
         return m
     }
 }

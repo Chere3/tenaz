@@ -88,9 +88,11 @@
   },
   "db" : {
     "migrations" : [
+      "bonus_result_v1",
       "exams_v1",
       "exams_v2_progress",
       "exposure_v1",
+      "grading_v1",
       "practice_v1",
       "progress_v1",
       "v1_base",

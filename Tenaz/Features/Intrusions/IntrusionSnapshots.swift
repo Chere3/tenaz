@@ -27,8 +27,8 @@ enum IntrusionSnapshots {
         }
     }
 
-    static func overlay(_ env: AppEnvironment, mode: OverlayMode, bonus: BonusExercise? = nil, configure: (OverlayModel) -> Void) -> some View {
-        let items = IntrusionSamples.overlayItems(env.content)
+    static func overlay(_ env: AppEnvironment, mode: OverlayMode, bonus: BonusExercise? = nil, eased: Bool = false, configure: (OverlayModel) -> Void) -> some View {
+        let items = eased ? IntrusionSamples.easedItems(env.content) : IntrusionSamples.overlayItems(env.content)
         let model = OverlayModel(items: bonus == nil ? items : Array(items.prefix(2)), mode: mode, reviewStore: nil, gamification: nil,
                                  skipCost: 0, snoozesLeft: 3, bonus: bonus, bonusSlot: 1)
         configure(model)
@@ -84,6 +84,14 @@ enum IntrusionSnapshots {
             "overlay-sticker": SnapshotEntry(view: AnyView(overlay(env, mode: .sticker) { $0.preview(.asking, text: "follow up", index: 2) }), size: screen),
             "overlay-wrong": SnapshotEntry(view: AnyView(overlay(env, mode: .poster) {
                 $0.preview(.wrong(expected: "leverage", given: "levarage"), index: 1)
+            }), size: screen),
+            "overlay-almost": SnapshotEntry(view: AnyView(overlay(env, mode: .poster) {
+                $0.preview(.correct(xp: 8, fix: "You missed \u{201C}it\u{201D}: paste it in the chat"), index: 2)
+            }), size: screen),
+            "overlay-eased": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, eased: true) { _ in }), size: screen),
+            "overlay-eased-sticker": SnapshotEntry(view: AnyView(overlay(env, mode: .sticker, eased: true) { _ in }), size: screen),
+            "overlay-eased-picked": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, eased: true) {
+                $0.choose($0.current?.prompt.correctOption ?? 0, now: Date().addingTimeInterval(5))
             }), size: screen),
             "overlay-bonus-grammar": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleGrammar) { $0.preview(.asking, index: 1) }), size: screen),
             "overlay-bonus-order": SnapshotEntry(view: AnyView(overlay(env, mode: .poster, bonus: .sampleOrder) {
